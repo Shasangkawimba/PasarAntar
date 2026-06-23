@@ -38,9 +38,10 @@ class ReceiptUploadService
             throw new SettlementValidationException('Nota hanya dapat diunggah saat status pesanan SHOPPING atau DELIVERING.');
         }
 
-        // Store file in the 'receipts' folder on the 'public' disk
-        $path = $file->store('receipts', 'public');
-        $imageUrl = Storage::url($path);
+        // Store file in the folder on the configured filesystem disk
+        $disk = env('FILESYSTEM_DISK', 'public');
+        $path = $file->store('receipts', $disk);
+        $imageUrl = Storage::disk($disk)->url($path);
 
         $activityLog = null;
         $receipt = DB::transaction(function () use ($order, $imageUrl, $joki, &$activityLog) {

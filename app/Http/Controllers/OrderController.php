@@ -205,8 +205,9 @@ class OrderController extends Controller
 
         $deliveryProofUrl = null;
         if ($request->input('status') === 'COMPLETED' && $request->hasFile('delivery_proof')) {
-            $path = $request->file('delivery_proof')->store('delivery_proofs', 'public');
-            $deliveryProofUrl = Storage::url($path);
+            $disk = env('FILESYSTEM_DISK', 'public');
+            $path = $request->file('delivery_proof')->store('delivery_proofs', $disk);
+            $deliveryProofUrl = Storage::disk($disk)->url($path);
         }
 
         $this->orderService->updateStatus($request->user(), $order, $request->input('status'), $deliveryProofUrl);
