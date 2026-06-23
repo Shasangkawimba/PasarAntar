@@ -120,4 +120,13 @@ Route::get('/debug-session', function (Request $request) {
     ]);
 });
 
+Route::get('/debug-logs', function () {
+    $logPath = storage_path('logs/laravel.log');
+    if (!file_exists($logPath)) {
+        return response('Log file does not exist.', 200);
+    }
+    $logs = file_get_contents($logPath);
+    return response()->make(substr($logs, -20000), 200, ['Content-Type' => 'text/plain']);
+});
+
 require __DIR__.'/auth.php';
