@@ -109,12 +109,41 @@ Route::get('/health', function () {
 
 Route::get('/debug-errors', function () {
     $path = storage_path('logs/laravel.log');
-    if (!file_exists($path)) {
-        return response("No errors logged yet in $path.", 200, ['Content-Type' => 'text/plain']);
+    $dir = storage_path('logs');
+    
+    $info = "=== System Diagnostics ===\n";
+    $info .= "Laravel Log Path: $path\n";
+    $info .= "Logs Directory: $dir\n";
+    $info .= "Logs Dir Exists: " . (file_exists($dir) ? 'Yes' : 'No') . "\n";
+    $info .= "Logs Dir Writable: " . (is_writable($dir) ? 'Yes' : 'No') . "\n";
+    $info .= "Log File Exists: " . (file_exists($path) ? 'Yes' : 'No') . "\n";
+    
+    if (file_exists($path)) {
+        $info .= "Log File Writable: " . (is_writable($path) ? 'Yes' : 'No') . "\n";
+        $info .= "Log File Size: " . filesize($path) . " bytes\n";
+        $info .= "Log File Owner UID: " . fileowner($path) . "\n";
     }
-    // Limit to last 500 lines for readability and performance
-    $content = file_get_contents($path);
-    return response($content, 200, ['Content-Type' => 'text/plain']);
+    
+    $phpUser = function_exists('posix_geteuid') ? posix_getpwuid(posix_geteuid())['name'] : 'unknown (posix disabled)';
+    $info .= "Current PHP execution user: $phpUser\n";
+    
+    try {
+        $testWrite = @file_put_contents($path, "[" . date('Y-m-d H:i:s') . "] Diagnostic Test Write\n", FILE_APPEND);
+        if ($testWrite !== false) {
+            $info .= "Diagnostic Test Write to Log: SUCCESS\n";
+        } else {
+            $info .= "Diagnostic Test Write to Log: FAILED (returned false)\n";
+        }
+    } catch (\Throwable $e) {
+        $info .= "Diagnostic Test Write to Log: EXCEPTION (" . $e->getMessage() . ")\n";
+    }
+    
+    if (file_exists($path)) {
+        $info .= "\n=== Log Content ===\n";
+        $info .= file_get_contents($path);
+    }
+    
+    return response($info, 200, ['Content-Type' => 'text/plain']);
 });
 
 require __DIR__.'/auth.php';
