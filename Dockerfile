@@ -47,7 +47,8 @@ RUN echo "https://dl-cdn.alpinelinux.org/alpine/v3.22/community" >> /etc/apk/rep
 
 # Create symlinks so 'php', 'php-fpm', and artisan work as expected
 RUN ln -sf /usr/bin/php84 /usr/bin/php \
-    && ln -sf /usr/sbin/php-fpm84 /usr/sbin/php-fpm
+    && ln -sf /usr/sbin/php-fpm84 /usr/sbin/php-fpm \
+    && echo -e "opcache.enable=1\nopcache.memory_consumption=256\nopcache.interned_strings_buffer=16\nopcache.max_accelerated_files=20000\nopcache.revalidate_freq=0\nopcache.validate_timestamps=0\nopcache.fast_shutdown=1" > /etc/php84/conf.d/custom-opcache.ini
 
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
