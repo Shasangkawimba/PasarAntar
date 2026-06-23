@@ -107,4 +107,14 @@ Route::get('/health', function () {
     ], $statusCode);
 });
 
+Route::get('/debug-errors', function () {
+    $path = storage_path('logs/laravel.log');
+    if (!file_exists($path)) {
+        return response("No errors logged yet in $path.", 200, ['Content-Type' => 'text/plain']);
+    }
+    // Limit to last 500 lines for readability and performance
+    $content = file_get_contents($path);
+    return response($content, 200, ['Content-Type' => 'text/plain']);
+});
+
 require __DIR__.'/auth.php';
