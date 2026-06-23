@@ -47,7 +47,7 @@ RUN echo "https://dl-cdn.alpinelinux.org/alpine/v3.22/community" >> /etc/apk/rep
 
 # Create symlinks so 'php', 'php-fpm', and artisan work as expected
 RUN ln -sf /usr/bin/php84 /usr/bin/php \
-    && ln -sf /usr/sbin/php-fpm84 /usr/sbin/php-fpm84
+    && ln -sf /usr/sbin/php-fpm84 /usr/sbin/php-fpm
 
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
