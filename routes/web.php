@@ -122,11 +122,19 @@ Route::get('/debug-session', function (Request $request) {
 
 Route::get('/debug-logs', function () {
     $logPath = storage_path('logs/laravel.log');
-    if (!file_exists($logPath)) {
-        return response('Log file does not exist.', 200);
-    }
-    $logs = file_get_contents($logPath);
-    return response()->make(substr($logs, -20000), 200, ['Content-Type' => 'text/plain']);
+    $exists = file_exists($logPath);
+    $size = $exists ? filesize($logPath) : 0;
+    $writable = $exists ? is_writable($logPath) : is_writable(dirname($logPath));
+    $content = $exists && $size > 0 ? file_get_contents($logPath) : '';
+    
+    return response()->json([
+        'exists' => $exists,
+        'path' => $logPath,
+        'size_bytes' => $size,
+        'directory_writable' => is_writable(dirname($logPath)),
+        'file_writable' => $writable,
+        'content_preview' => empty($content) ? 'Log file is empty.' : substr($content, -15000),
+    ]);
 });
 
 require __DIR__.'/auth.php';
