@@ -135,19 +135,37 @@ Route::get('/debug-logs', function () {
         'content' => empty($content) ? 'Log file is empty.' : substr($content, -10000),
     ];
     
-    // 2. Nginx error log
-    $nginxLog = '/var/log/nginx/error.log';
-    $nExists = file_exists($nginxLog);
-    $nSize = $nExists ? filesize($nginxLog) : 0;
-    $nContent = $nExists && $nSize > 0 ? file_get_contents($nginxLog) : '';
-    $results['nginx_error'] = [
-        'exists' => $nExists,
-        'path' => $nginxLog,
-        'size_bytes' => $nSize,
-        'content' => empty($nContent) ? 'Nginx error log is empty.' : substr($nContent, -10000),
-    ];
+    // 2. Nginx logs
+    $nginxDir = '/var/log/nginx';
+    if (is_dir($nginxDir)) {
+        $results['nginx_dir_files'] = scandir($nginxDir);
+        foreach ($results['nginx_dir_files'] as $file) {
+            if ($file !== '.' && $file !== '..') {
+                $p = "$nginxDir/$file";
+                $results['nginx_files'][$file] = [
+                    'size' => filesize($p),
+                    'content' => filesize($p) > 0 ? substr(file_get_contents($p), -5000) : 'empty'
+                ];
+            }
+        }
+    }
     
-    // 3. Scan /var/log/
+    // 3. PHP logs
+    $phpDir = '/var/log/php84';
+    if (is_dir($phpDir)) {
+        $results['php_dir_files'] = scandir($phpDir);
+        foreach ($results['php_dir_files'] as $file) {
+            if ($file !== '.' && $file !== '..') {
+                $p = "$phpDir/$file";
+                $results['php_files'][$file] = [
+                    'size' => filesize($p),
+                    'content' => filesize($p) > 0 ? substr(file_get_contents($p), -5000) : 'empty'
+                ];
+            }
+        }
+    }
+    
+    // 4. Scan /var/log/
     if (is_dir('/var/log')) {
         $results['var_log_files'] = scandir('/var/log');
     }
