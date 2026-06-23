@@ -138,6 +138,38 @@ Route::get('/debug-errors', function () {
         $info .= "Diagnostic Test Write to Log: EXCEPTION (" . $e->getMessage() . ")\n";
     }
     
+    // Simulasikan database insert untuk mengetes Supabase connection pooler port 6543
+    try {
+        $info .= "\n=== Database Insert Test ===\n";
+        $email = 'diag_' . time() . '@example.com';
+        $testUser = \App\Models\User::create([
+            'name' => 'Diag Test',
+            'email' => $email,
+            'password' => \Illuminate\Support\Facades\Hash::make('password'),
+            'role' => 'buyer',
+            'phone_number' => '1234567890',
+            'is_active' => true,
+        ]);
+        $info .= "User insert: SUCCESS (ID: " . $testUser->id . ")\n";
+        // Clean up
+        $testUser->delete();
+        $info .= "User delete: SUCCESS\n";
+    } catch (\Throwable $e) {
+        $info .= "User insert/delete FAILED: " . $e->getMessage() . "\n";
+        $info .= "File: " . $e->getFile() . " Line: " . $e->getLine() . "\n";
+    }
+
+    // Simulasikan Redis write/read untuk mengetes Upstash connection
+    try {
+        $info .= "\n=== Redis Test ===\n";
+        \Illuminate\Support\Facades\Redis::set('diag_test', 'working');
+        $val = \Illuminate\Support\Facades\Redis::get('diag_test');
+        $info .= "Redis write/read: SUCCESS (Val: $val)\n";
+    } catch (\Throwable $e) {
+        $info .= "Redis FAILED: " . $e->getMessage() . "\n";
+        $info .= "File: " . $e->getFile() . " Line: " . $e->getLine() . "\n";
+    }
+    
     if (file_exists($path)) {
         $info .= "\n=== Log Content ===\n";
         $info .= file_get_contents($path);
