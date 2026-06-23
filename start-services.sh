@@ -7,6 +7,12 @@ echo "=== Pasar Antar Startup ==="
 # Generate .env from HF Spaces environment variables
 # -------------------------------------------------------
 echo ">>> Generating .env..."
+
+if [ -n "${SPACE_HOST}" ]; then
+    APP_URL="https://${SPACE_HOST}"
+    echo ">>> HF Space detected. Overriding APP_URL to ${APP_URL}"
+fi
+
 printf 'APP_NAME="Pasar Antar"\n' > /var/www/.env
 printf 'APP_ENV=production\n' >> /var/www/.env
 printf 'APP_KEY=%s\n' "${APP_KEY}" >> /var/www/.env
@@ -26,7 +32,7 @@ printf 'DB_PORT=%s\n' "${DB_PORT:-5432}" >> /var/www/.env
 printf 'DB_DATABASE=%s\n' "${DB_DATABASE}" >> /var/www/.env
 printf 'DB_USERNAME=%s\n' "${DB_USERNAME}" >> /var/www/.env
 printf 'DB_PASSWORD=%s\n' "${DB_PASSWORD}" >> /var/www/.env
-printf 'SESSION_DRIVER=database\n' >> /var/www/.env
+printf 'SESSION_DRIVER=redis\n' >> /var/www/.env
 printf 'SESSION_LIFETIME=120\n' >> /var/www/.env
 printf 'SESSION_ENCRYPT=false\n' >> /var/www/.env
 printf 'SESSION_PATH=/\n' >> /var/www/.env
