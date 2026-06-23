@@ -15,10 +15,10 @@
         <!-- Dynamic Runtime Configuration for Laravel Reverb (WebSockets) -->
         <script>
             window.reverbConfig = {
-                key: "{{ env('REVERB_APP_KEY') }}",
-                host: "{{ env('VITE_REVERB_HOST') }}",
-                port: "{{ env('VITE_REVERB_PORT') }}",
-                scheme: "{{ env('VITE_REVERB_SCHEME') }}"
+                key: "{{ config('services.reverb.key') }}",
+                host: "{{ config('services.reverb.host') }}",
+                port: "{{ config('services.reverb.port') }}",
+                scheme: "{{ config('services.reverb.scheme') }}"
             };
         </script>
 
