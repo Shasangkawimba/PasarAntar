@@ -107,4 +107,17 @@ Route::get('/health', function () {
     ], $statusCode);
 });
 
+Route::get('/debug-session', function (Request $request) {
+    return response()->json([
+        'is_secure' => $request->isSecure(),
+        'url' => url()->current(),
+        'cookies' => $request->cookies->all(),
+        'session_id' => $request->session()->getId(),
+        'session_all' => $request->session()->all(),
+        'env_app_url' => env('APP_URL'),
+        'env_session_secure' => env('SESSION_SECURE_COOKIE'),
+        'env_session_same_site' => env('SESSION_SAME_SITE'),
+    ]);
+});
+
 require __DIR__.'/auth.php';
