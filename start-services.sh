@@ -36,7 +36,14 @@ printf 'FILESYSTEM_DISK=local\n' >> /var/www/.env
 printf 'QUEUE_CONNECTION=redis\n' >> /var/www/.env
 printf 'CACHE_STORE=redis\n' >> /var/www/.env
 printf 'REDIS_CLIENT=phpredis\n' >> /var/www/.env
-printf 'REDIS_HOST=%s\n' "${REDIS_HOST}" >> /var/www/.env
+
+# Clean Redis Host and construct REDIS_URL to support TLS
+CLEAN_REDIS_HOST=$(echo "${REDIS_HOST}" | sed -e 's|^rediss://||' -e 's|^redis://||' -e 's|^tls://||')
+if [ -n "${REDIS_HOST}" ] && [ -n "${REDIS_PASSWORD}" ]; then
+    printf 'REDIS_URL=rediss://default:%s@%s:%s\n' "${REDIS_PASSWORD}" "${CLEAN_REDIS_HOST}" "${REDIS_PORT:-6379}" >> /var/www/.env
+fi
+
+printf 'REDIS_HOST=%s\n' "${CLEAN_REDIS_HOST}" >> /var/www/.env
 printf 'REDIS_PASSWORD=%s\n' "${REDIS_PASSWORD:-null}" >> /var/www/.env
 printf 'REDIS_PORT=%s\n' "${REDIS_PORT:-6379}" >> /var/www/.env
 printf 'MAIL_MAILER=log\n' >> /var/www/.env
@@ -48,8 +55,11 @@ printf 'REVERB_APP_SECRET=%s\n' "${REVERB_APP_SECRET:-pasar_antar_secret}" >> /v
 printf 'REVERB_HOST=127.0.0.1\n' >> /var/www/.env
 printf 'REVERB_PORT=8090\n' >> /var/www/.env
 printf 'REVERB_SCHEME=http\n' >> /var/www/.env
+# Clean APP_URL for Reverb host domain
+CLEAN_REVERB_HOST=$(echo "${APP_URL:-localhost}" | sed -e 's|^https://||' -e 's|^http://||')
+
 printf 'VITE_REVERB_APP_KEY=%s\n' "${REVERB_APP_KEY:-pasar_antar_key}" >> /var/www/.env
-printf 'VITE_REVERB_HOST=%s\n' "${APP_URL:-localhost}" >> /var/www/.env
+printf 'VITE_REVERB_HOST=%s\n' "${CLEAN_REVERB_HOST}" >> /var/www/.env
 printf 'VITE_REVERB_PORT=443\n' >> /var/www/.env
 printf 'VITE_REVERB_SCHEME=https\n' >> /var/www/.env
 
