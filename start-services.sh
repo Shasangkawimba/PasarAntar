@@ -16,7 +16,7 @@ fi
 printf 'APP_NAME="Pasar Antar"\n' > /var/www/.env
 printf 'APP_ENV=production\n' >> /var/www/.env
 printf 'APP_KEY=%s\n' "${APP_KEY}" >> /var/www/.env
-printf 'APP_DEBUG=false\n' >> /var/www/.env
+printf 'APP_DEBUG=true\n' >> /var/www/.env
 printf 'APP_URL=%s\n' "${APP_URL:-http://localhost:7860}" >> /var/www/.env
 printf 'APP_LOCALE=en\n' >> /var/www/.env
 printf 'APP_FALLBACK_LOCALE=en\n' >> /var/www/.env
