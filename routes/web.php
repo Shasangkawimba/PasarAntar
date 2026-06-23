@@ -121,20 +121,38 @@ Route::get('/debug-session', function (Request $request) {
 });
 
 Route::get('/debug-logs', function () {
+    $results = [];
+    
+    // 1. Laravel log
     $logPath = storage_path('logs/laravel.log');
     $exists = file_exists($logPath);
     $size = $exists ? filesize($logPath) : 0;
-    $writable = $exists ? is_writable($logPath) : is_writable(dirname($logPath));
     $content = $exists && $size > 0 ? file_get_contents($logPath) : '';
-    
-    return response()->json([
+    $results['laravel'] = [
         'exists' => $exists,
         'path' => $logPath,
         'size_bytes' => $size,
-        'directory_writable' => is_writable(dirname($logPath)),
-        'file_writable' => $writable,
-        'content_preview' => empty($content) ? 'Log file is empty.' : substr($content, -15000),
-    ]);
+        'content' => empty($content) ? 'Log file is empty.' : substr($content, -10000),
+    ];
+    
+    // 2. Nginx error log
+    $nginxLog = '/var/log/nginx/error.log';
+    $nExists = file_exists($nginxLog);
+    $nSize = $nExists ? filesize($nginxLog) : 0;
+    $nContent = $nExists && $nSize > 0 ? file_get_contents($nginxLog) : '';
+    $results['nginx_error'] = [
+        'exists' => $nExists,
+        'path' => $nginxLog,
+        'size_bytes' => $nSize,
+        'content' => empty($nContent) ? 'Nginx error log is empty.' : substr($nContent, -10000),
+    ];
+    
+    // 3. Scan /var/log/
+    if (is_dir('/var/log')) {
+        $results['var_log_files'] = scandir('/var/log');
+    }
+    
+    return response()->json($results);
 });
 
 require __DIR__.'/auth.php';
