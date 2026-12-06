@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "pasarantar/pasar-antar",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Pasar Antar - platform titip beli pasar tradisional.",
+    "keywords": ["laravel", "inertia", "pasar"],
     "license": "MIT",
     "require": {
         "php": "^8.3",
@@ -12,7 +12,6 @@
         "laravel/reverb": "^1.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
-        "league/flysystem-aws-s3-v3": "3.0",
         "tightenco/ziggy": "^2.0"
     },
     "require-dev": {
