@@ -1,5 +1,9 @@
 # 00 — Audit & Baseline DevOps
 
+> **Status:** dokumen historis. Ini audit sebelum penyederhanaan Tahap 2. File seperti
+> `start-services.sh` dan `nginx-prod.conf` sudah dihapus. Arsitektur yang berlaku sekarang
+> ada di [`01-simple-stack.md`](01-simple-stack.md).
+
 > Tahap 1, hanya baca. Tidak ada file aplikasi yang diubah.
 > Branch: `devops/phase-1` · Commit dasar: `05e5232` · Tanggal audit: 2026-12-06
 > Lingkungan audit: Windows, PHP 8.4.22, Composer 2.9.5, Node 24.11.1, npm 11.6.2, Docker CLI 27.3.1 (daemon **tidak** berjalan).
