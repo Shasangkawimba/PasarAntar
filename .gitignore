@@ -3,8 +3,12 @@
 .env
 .env.backup
 .env.production
+.env.local
+.env.*.local
+docker-compose.override.yml
 .phpactor.json
 .phpunit.result.cache
+/.agents/
 /.codex
 /.cursor/
 /.idea
@@ -14,6 +18,7 @@
 /.zed
 /auth.json
 /node_modules
+/skills-lock.json
 /public/build
 /public/fonts-manifest.dev.json
 /public/hot
