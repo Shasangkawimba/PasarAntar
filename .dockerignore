@@ -1,48 +1,41 @@
-# Git
+# Git and local tooling
 .git
+.github
 .gitignore
 .gitattributes
+.agents
+skills-lock.json
+.playwright-mcp
+.phpunit.result.cache
 
-# Local environment (generated at runtime from HF Spaces secrets)
+# Secrets
 .env
 .env.*
 !.env.example
 
 # Dependencies (installed during build)
-/node_modules
-/vendor
+node_modules
+vendor
 
-# Build output (rebuilt during Docker build)
-/public/build
-/public/hot
-/public/storage
+# Build output (rebuilt during build)
+public/build
+public/hot
+public/storage
 
-# Storage (writable at runtime)
-/storage/logs
-/storage/framework/cache
-/storage/framework/sessions
-/storage/framework/views
+# Runtime files
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/public/*
+storage/app/private/*
+bootstrap/cache/*.php
 
-# Bootstrap cache (generated at runtime)
-/bootstrap/cache/*.php
+# Tests and documentation (not needed in the image)
+tests
+testsprite_tests
+docs
+*.md
 
-# Test files
-/tests
-/testsprite_tests
-.phpunit.result.cache
-.playwright-mcp
-
-# IDE / editor
-/.vscode
-/.idea
-/.cursor
-/.nova
-/.zed
-/.editorconfig
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Docker
-docker-compose.yml
+# Compose files
+docker-compose*.yml

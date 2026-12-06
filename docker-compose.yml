@@ -1,16 +1,98 @@
-version: '3.8'
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-app: &app
+  build:
+    context: .
+    target: app
+  image: pasar-antar-app:local
+  restart: unless-stopped
+  env_file: .env
+  logging: *default-logging
 
 services:
+  app:
+    <<: *app
+    volumes:
+      - storage:/var/www/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+
+  nginx:
+    build:
+      context: .
+      target: nginx
+    image: pasar-antar-nginx:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    volumes:
+      - storage:/var/www/storage:ro
+    depends_on:
+      app:
+        condition: service_healthy
+      reverb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/up || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    logging: *default-logging
+
+  queue:
+    <<: *app
+    command: ["php", "artisan", "queue:work", "redis", "--sleep=3", "--tries=3", "--timeout=90"]
+    volumes:
+      - storage:/var/www/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  reverb:
+    <<: *app
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 8080) ? 0 : 1);"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+
+  migrate:
+    <<: *app
+    command: ["php", "artisan", "migrate", "--force"]
+    restart: "no"
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   postgres:
     image: postgres:16-alpine
-    container_name: pasar_antar_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DB_DATABASE:-pasar_antar}
-      POSTGRES_USER: ${DB_USERNAME:-pasar_antar_user}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-pasar_antar_password}
-    ports:
-      - "${FORWARD_DB_PORT:-5432}:5432"
+      POSTGRES_DB: ${DB_DATABASE:?set DB_DATABASE in .env}
+      POSTGRES_USER: ${DB_USERNAME:?set DB_USERNAME in .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -18,15 +100,12 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    networks:
-      - pasar_antar
+    logging: *default-logging
 
   redis:
     image: redis:7-alpine
-    container_name: pasar_antar_redis
     restart: unless-stopped
-    ports:
-      - "${FORWARD_REDIS_PORT:-6379}:6379"
+    command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redisdata:/data
     healthcheck:
@@ -34,13 +113,9 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    networks:
-      - pasar_antar
-
-networks:
-  pasar_antar:
-    driver: bridge
+    logging: *default-logging
 
 volumes:
   pgdata:
   redisdata:
+  storage:

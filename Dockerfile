@@ -1,25 +1,26 @@
-# ==========================================
-# STAGE 1: Frontend Asset Builder
-# ==========================================
-FROM node:20-alpine AS frontend-builder
+# syntax=docker/dockerfile:1
+
+# ---------------------------------------------------------------------------
+# Frontend assets
+# ---------------------------------------------------------------------------
+FROM node:22-alpine AS frontend
+
 WORKDIR /app
 
 COPY package.json package-lock.json tsconfig.json vite.config.js tailwind.config.js postcss.config.js ./
 COPY resources ./resources
 COPY public ./public
 
-RUN npm ci --legacy-peer-deps && npm run build
+RUN npm ci --ignore-scripts && npm run build
 
-# ==========================================
-# STAGE 2: Production PHP 8.4 + Nginx
-# Alpine 3.22 has php84-* native packages = ZERO compilation
-# ==========================================
-FROM alpine:3.22
+# ---------------------------------------------------------------------------
+# PHP application (PHP-FPM)
+# ---------------------------------------------------------------------------
+FROM alpine:3.22 AS app
 
-# Enable community repo and install PHP 8.4 + all needed extensions (pre-built, no compilation)
 RUN echo "https://dl-cdn.alpinelinux.org/alpine/v3.22/community" >> /etc/apk/repositories \
     && apk add --no-cache \
-       nginx git unzip curl bash dos2unix \
+       bash curl \
        php84 \
        php84-fpm \
        php84-pdo \
@@ -43,58 +44,63 @@ RUN echo "https://dl-cdn.alpinelinux.org/alpine/v3.22/community" >> /etc/apk/rep
        php84-phar \
        php84-fileinfo \
        php84-curl \
-       php84-iconv
-
-# Create symlinks so 'php', 'php-fpm', and artisan work as expected
-RUN ln -sf /usr/bin/php84 /usr/bin/php \
+       php84-iconv \
+    && ln -sf /usr/bin/php84 /usr/bin/php \
     && ln -sf /usr/sbin/php-fpm84 /usr/sbin/php-fpm \
-    && echo -e "opcache.enable=1\nopcache.memory_consumption=256\nopcache.interned_strings_buffer=16\nopcache.max_accelerated_files=20000\nopcache.revalidate_freq=0\nopcache.validate_timestamps=0\nopcache.fast_shutdown=1" > /etc/php84/conf.d/custom-opcache.ini
+    && addgroup -g 10001 -S app \
+    && adduser -u 10001 -S -G app -s /sbin/nologin app \
+    && mkdir -p \
+       /var/www/storage/logs \
+       /var/www/storage/framework/sessions \
+       /var/www/storage/framework/views \
+       /var/www/storage/framework/cache/data \
+       /var/www/storage/app/public \
+       /var/www/bootstrap/cache \
+       /run/php-fpm \
+       /var/log/php84 \
+    && chown -R app:app /var/www /run/php-fpm /var/log/php84
 
-# Install Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY docker/php.ini /etc/php84/conf.d/99-app.ini
 
 WORKDIR /var/www
 
-# Copy application source
-COPY . /var/www
+# Install PHP dependencies in their own layer so source changes do not rebuild them.
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --no-scripts --prefer-dist --optimize-autoloader
 
-# Copy compiled frontend assets from Stage 1
-COPY --from=frontend-builder /app/public/build /var/www/public/build
+COPY . .
+COPY --from=frontend /app/public/build ./public/build
+COPY docker/app-entrypoint.sh /usr/local/bin/app-entrypoint
 
-# Install PHP production dependencies
-RUN composer install --no-interaction --no-dev --optimize-autoloader
+RUN sed -i 's/\r$//' /usr/local/bin/app-entrypoint \
+    && chmod +x /usr/local/bin/app-entrypoint \
+    && mkdir -p \
+       storage/logs \
+       storage/framework/sessions \
+       storage/framework/views \
+       storage/framework/cache/data \
+       storage/app/public \
+       bootstrap/cache \
+    && composer dump-autoload --no-dev --optimize --no-interaction \
+    && find /etc/php84 -name 'www.conf' -exec sed -i 's/^listen = .*/listen = 0.0.0.0:9000/' {} + \
+    && find /etc/php84 -name 'www.conf' -exec sed -i 's/^user = .*/user = app/' {} + \
+    && find /etc/php84 -name 'www.conf' -exec sed -i 's/^group = .*/group = app/' {} + \
+    && chown -R app:app /var/www
 
-# Setup Nginx
-COPY nginx-prod.conf /etc/nginx/http.d/default.conf
-RUN dos2unix /etc/nginx/http.d/default.conf
+USER app
 
-# Create all required Laravel directories
-RUN mkdir -p \
-    /var/www/storage/logs \
-    /var/www/storage/framework/sessions \
-    /var/www/storage/framework/views \
-    /var/www/storage/framework/cache/data \
-    /var/www/storage/app/public \
-    /var/www/bootstrap/cache \
-    /var/lib/nginx/tmp \
-    /var/log/nginx \
-    /run/nginx \
-    /run/php-fpm \
-    && touch /var/www/storage/logs/laravel.log
+EXPOSE 9000
 
-# Fix startup script line endings and make executable
-RUN dos2unix /var/www/start-services.sh && chmod +x /var/www/start-services.sh
+ENTRYPOINT ["/usr/local/bin/app-entrypoint"]
+CMD ["php-fpm84", "-F"]
 
-# World-writable for HF Spaces (runs as random non-root UID)
-RUN chmod -R 777 \
-    /var/www/storage \
-    /var/www/bootstrap/cache \
-    /var/lib/nginx \
-    /var/log/nginx \
-    /run/nginx \
-    /run/php-fpm \
-    /etc/nginx
+# ---------------------------------------------------------------------------
+# Nginx (static files + reverse proxy)
+# ---------------------------------------------------------------------------
+FROM nginxinc/nginx-unprivileged:1.27-alpine AS nginx
 
-EXPOSE 7860
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+RUN sed -i 's/\r$//' /etc/nginx/conf.d/default.conf
 
-CMD ["/bin/sh", "/var/www/start-services.sh"]
+COPY --from=app /var/www/public /var/www/public
