@@ -1,5 +1,9 @@
 # Catatan Belajar — DevOps Pasar Antar
 
+> **Catatan:** ditulis saat Tahap 1 (audit). Setelah Tahap 2, arsitektur berubah: HF dan
+> satu-container multi-proses diganti dengan Docker Compose di VPS. Lihat
+> [`01-simple-stack.md`](01-simple-stack.md). Prinsip di catatan ini tetap berlaku.
+
 Catatan ini untuk **Anda**, bukan untuk mesin. Tujuannya: setiap perubahan di repo bisa
 Anda jelaskan dengan bahasa sendiri saat wawancara. Setiap temuan di `00-audit.md` punya
 "kenapa" dan "kalau ditanya, jawab apa".

@@ -1,68 +1,101 @@
----
-title: Pasar Antar
-emoji: 🛒
-colorFrom: blue
-colorTo: green
-sdk: docker
-app_port: 7860
-pinned: false
----
+# Pasar Antar
 
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+Platform titip beli pasar tradisional: pembeli membuat pesanan, Joki berbelanja dan
+mengunggah nota, lalu status pesanan diperbarui secara real-time.
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Stack
 
-## About Laravel
+- Laravel 13 + PHP 8.4
+- React + TypeScript + Inertia.js
+- PostgreSQL 16
+- Redis 7 (cache, session, queue)
+- Laravel Reverb (WebSocket)
+- Docker Compose + Nginx
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Struktur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Path | Isi |
+|------|-----|
+| `app/` | Controller, service, model, policy, job, event |
+| `resources/js/` | Halaman dan komponen React |
+| `docker/` | Konfigurasi Nginx, PHP, dan entrypoint container |
+| `docs/devops/` | Audit dan catatan arsitektur |
+| `tests/` | Tes fitur dan unit |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Jalankan dengan Docker (disarankan)
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Prasyarat: Docker Desktop / Docker Engine + Docker Compose.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+cp .env.example .env
+docker compose build
+docker compose run --rm app php artisan key:generate --show
+# salin hasilnya ke APP_KEY di .env
+docker compose up -d
+docker compose run --rm migrate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buka `http://localhost:8080`.
 
-## Contributing
+Migrasi sengaja dijalankan terpisah, bukan otomatis setiap container start, supaya
+perubahan skema tidak terjadi tanpa sengaja.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Perintah harian:
 
-## Code of Conduct
+```bash
+docker compose ps
+docker compose logs -f app
+docker compose exec app php artisan about
+docker compose run --rm migrate
+docker compose down
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Jalankan tanpa Docker
 
-## Security Vulnerabilities
+Siapkan PostgreSQL dan Redis lokal, lalu sesuaikan `DB_HOST` dan `REDIS_HOST` di `.env`
+menjadi `127.0.0.1`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer install
+npm ci
+npm run build
+php artisan key:generate
+php artisan migrate
+composer run dev
+```
 
-## License
+## Tes
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Tes membutuhkan aset frontend karena halaman Inertia memakai manifest Vite.
+
+```bash
+composer install
+npm ci
+npm run build
+php artisan test
+```
+
+## Produksi (ringkas)
+
+Target: satu VPS Linux dengan Docker Compose, host Nginx, dan HTTPS Let's Encrypt.
+
+1. Isi `.env` produksi: `APP_ENV=production`, `APP_DEBUG=false`,
+   `APP_URL=https://domain-anda`, `SESSION_SECURE_COOKIE=true`,
+   `VITE_REVERB_HOST=domain-anda`, `VITE_REVERB_PORT=443`, `VITE_REVERB_SCHEME=https`.
+2. Ganti `APP_KEY`, `DB_PASSWORD`, dan `REVERB_APP_SECRET` dengan nilai baru.
+3. `docker compose up -d --build && docker compose run --rm migrate`
+4. Host Nginx mem-proxy `127.0.0.1:8080` (port Docker hanya terbuka di loopback).
+5. Pasang sertifikat dengan Certbot.
+
+Detail arsitektur, contoh konfigurasi host Nginx, dan backup ada di
+[`docs/devops/01-simple-stack.md`](docs/devops/01-simple-stack.md).
+
+## Yang sengaja tidak dibuat
+
+- Scheduler container: belum ada task terjadwal. Tambahkan `schedule:work` saat dibutuhkan.
+- S3: nota disimpan di volume lokal. Pindah ke object storage saat file perlu bertahan
+  di luar server.
+- Kubernetes, Terraform, service mesh: tidak sebanding dengan kebutuhan satu server.
+
+Audit awal (sebelum penyederhanaan) ada di
+[`docs/devops/00-audit.md`](docs/devops/00-audit.md).
