@@ -39,7 +39,7 @@ class ReceiptUploadService
         }
 
         // Store file in the folder on the configured filesystem disk
-        $disk = env('FILESYSTEM_DISK', 'public');
+        $disk = config('filesystems.default');
         $path = $file->store('receipts', $disk);
         $imageUrl = Storage::disk($disk)->url($path);
 

@@ -205,7 +205,7 @@ class OrderController extends Controller
 
         $deliveryProofUrl = null;
         if ($request->input('status') === 'COMPLETED' && $request->hasFile('delivery_proof')) {
-            $disk = env('FILESYSTEM_DISK', 'public');
+            $disk = config('filesystems.default');
             $path = $request->file('delivery_proof')->store('delivery_proofs', $disk);
             $deliveryProofUrl = Storage::disk($disk)->url($path);
         }
@@ -227,30 +227,13 @@ class OrderController extends Controller
     ) {
         Gate::authorize('settle', $order);
 
-        try {
-            DB::transaction(function () use ($request, $order, $receiptUploadService, $settlementService) {
-                if ($request->hasFile('receipt')) {
-                    $receiptUploadService->upload($request->user(), $order, $request->file('receipt'));
-                }
+        DB::transaction(function () use ($request, $order, $receiptUploadService, $settlementService) {
+            if ($request->hasFile('receipt')) {
+                $receiptUploadService->upload($request->user(), $order, $request->file('receipt'));
+            }
 
-                $settlementService->calculateAndSave($order, (int) $request->input('actual_amount'));
-            });
-        } catch (\Throwable $e) {
-            return response()->json([
-                'error' => true,
-                'message' => $e->getMessage(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
-                'trace' => collect($e->getTrace())->take(10)->map(function ($t) {
-                    return [
-                        'file' => $t['file'] ?? 'unknown',
-                        'line' => $t['line'] ?? 'unknown',
-                        'function' => $t['function'] ?? 'unknown',
-                        'class' => $t['class'] ?? 'unknown',
-                    ];
-                })->toArray(),
-            ], 500);
-        }
+            $settlementService->calculateAndSave($order, (int) $request->input('actual_amount'));
+        });
 
         return redirect()->route('joki.orders.show', $order->id)
             ->with('success', 'Nota belanja dan perhitungan selisih berhasil disimpan.');
