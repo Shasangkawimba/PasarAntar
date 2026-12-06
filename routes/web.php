@@ -84,117 +84,28 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/health', function () {
+    $database = true;
+    $redis = true;
+
     try {
         \DB::connection()->getPdo();
-        $dbStatus = 'OK';
-    } catch (\Exception $e) {
-        $dbStatus = 'FAILED: ' . $e->getMessage();
+    } catch (\Throwable) {
+        $database = false;
     }
 
     try {
         \Illuminate\Support\Facades\Redis::connection()->ping();
-        $redisStatus = 'OK';
-    } catch (\Exception $e) {
-        $redisStatus = 'FAILED: ' . $e->getMessage();
+    } catch (\Throwable) {
+        $redis = false;
     }
 
-    $statusCode = ($dbStatus === 'OK' && $redisStatus === 'OK') ? 200 : 500;
+    $healthy = $database && $redis;
 
     return response()->json([
-        'status' => $statusCode === 200 ? 'healthy' : 'unhealthy',
-        'database' => $dbStatus,
-        'redis' => $redisStatus,
-    ], $statusCode);
-});
-
-Route::get('/debug-session', function (Request $request) {
-    return response()->json([
-        'is_secure' => $request->isSecure(),
-        'url' => url()->current(),
-        'cookies' => $request->cookies->all(),
-        'session_id' => $request->session()->getId(),
-        'session_all' => $request->session()->all(),
-        'env_app_url' => env('APP_URL'),
-        'env_session_secure' => env('SESSION_SECURE_COOKIE'),
-        'env_session_same_site' => env('SESSION_SAME_SITE'),
-    ]);
-});
-
-Route::get('/debug-logs', function () {
-    $results = [];
-    
-    // 1. Laravel log
-    try {
-        $logPath = storage_path('logs/laravel.log');
-        $exists = file_exists($logPath);
-        $size = $exists ? filesize($logPath) : 0;
-        $content = $exists && $size > 0 && is_readable($logPath) ? file_get_contents($logPath) : '';
-        $results['laravel'] = [
-            'exists' => $exists,
-            'path' => $logPath,
-            'size_bytes' => $size,
-            'content' => empty($content) ? 'Log file is empty.' : substr($content, -10000),
-        ];
-    } catch (\Throwable $e) {
-        $results['laravel_error'] = $e->getMessage();
-    }
-    
-    // 2. Nginx logs
-    try {
-        $nginxDir = '/var/log/nginx';
-        if (is_dir($nginxDir) && is_readable($nginxDir)) {
-            $results['nginx_dir_files'] = scandir($nginxDir);
-            foreach ($results['nginx_dir_files'] as $file) {
-                if ($file !== '.' && $file !== '..') {
-                    $p = "$nginxDir/$file";
-                    if (is_file($p) && is_readable($p)) {
-                        $results['nginx_files'][$file] = [
-                            'size' => filesize($p),
-                            'content' => filesize($p) > 0 ? substr(file_get_contents($p), -5000) : 'empty'
-                        ];
-                    } else {
-                        $results['nginx_files'][$file] = 'not readable or is a directory';
-                    }
-                }
-            }
-        }
-    } catch (\Throwable $e) {
-        $results['nginx_error'] = $e->getMessage();
-    }
-    
-    // 3. PHP logs
-    try {
-        $phpDir = '/var/log/php84';
-        if (is_dir($phpDir) && is_readable($phpDir)) {
-            $results['php_dir_files'] = scandir($phpDir);
-            foreach ($results['php_dir_files'] as $file) {
-                if ($file !== '.' && $file !== '..') {
-                    $p = "$phpDir/$file";
-                    if (is_file($p) && is_readable($p)) {
-                        $results['php_files'][$file] = [
-                            'size' => filesize($p),
-                            'content' => filesize($p) > 0 ? substr(file_get_contents($p), -5000) : 'empty'
-                        ];
-                    } else {
-                        $results['php_files'][$file] = 'not readable or is a directory';
-                    }
-                }
-            }
-        }
-    } catch (\Throwable $e) {
-        $results['php_error'] = $e->getMessage();
-    }
-    
-    // 4. Scan /var/log/
-    try {
-        if (is_dir('/var/log') && is_readable('/var/log')) {
-            $results['var_log_files'] = scandir('/var/log');
-        }
-    } catch (\Throwable $e) {
-        $results['var_log_error'] = $e->getMessage();
-    }
-    
-    return response()->json($results);
+        'status' => $healthy ? 'ok' : 'fail',
+        'database' => $database ? 'ok' : 'fail',
+        'redis' => $redis ? 'ok' : 'fail',
+    ], $healthy ? 200 : 503);
 });
 
 require __DIR__.'/auth.php';

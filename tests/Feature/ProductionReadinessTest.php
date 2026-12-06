@@ -51,14 +51,14 @@ class ProductionReadinessTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson([
-            'status' => 'healthy',
-            'database' => 'OK',
-            'redis' => 'OK',
+            'status' => 'ok',
+            'database' => 'ok',
+            'redis' => 'ok',
         ]);
     }
 
     /**
-     * Test the health check endpoint returns 500 when Redis fails.
+     * Test the health check endpoint returns 503 when Redis fails.
      */
     public function test_health_endpoint_fails_on_redis_error(): void
     {
@@ -69,12 +69,12 @@ class ProductionReadinessTest extends TestCase
 
         $response = $this->get('/health');
 
-        $response->assertStatus(500);
+        $response->assertStatus(503);
         $response->assertJson([
-            'status' => 'unhealthy',
-            'database' => 'OK',
+            'status' => 'fail',
+            'database' => 'ok',
+            'redis' => 'fail',
         ]);
-        $this->assertStringContainsString('FAILED', $response->json('redis'));
     }
 
     /**
