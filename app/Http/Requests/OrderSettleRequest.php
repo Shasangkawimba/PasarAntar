@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Gate;
 
 class OrderSettleRequest extends FormRequest
 {
@@ -13,6 +12,7 @@ class OrderSettleRequest extends FormRequest
     public function authorize(): bool
     {
         $order = $this->route('order');
+
         return $order && $this->user()->can('settle', $order);
     }
 

@@ -20,10 +20,15 @@ class AggregationTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $joki1;
+
     protected User $joki2;
+
     protected User $buyer;
+
     protected Market $market1;
+
     protected Market $market2;
 
     protected function setUp(): void
@@ -61,7 +66,7 @@ class AggregationTest extends TestCase
         $order = $this->createAssignedOrder($this->joki1, $this->market1);
         OrderItem::create(['order_id' => $order->id, 'product_name' => 'Bayam', 'quantity' => 2]);
 
-        $service = new AggregationService();
+        $service = new AggregationService;
         $count = $service->aggregateEligibleOrders();
 
         $this->assertEquals(1, $count);
@@ -90,10 +95,10 @@ class AggregationTest extends TestCase
         // Create 7 orders for the same Joki and Market
         for ($i = 0; $i < 7; $i++) {
             $order = $this->createAssignedOrder($this->joki1, $this->market1);
-            OrderItem::create(['order_id' => $order->id, 'product_name' => 'Item ' . $i, 'quantity' => 1]);
+            OrderItem::create(['order_id' => $order->id, 'product_name' => 'Item '.$i, 'quantity' => 1]);
         }
 
-        $service = new AggregationService();
+        $service = new AggregationService;
         $count = $service->aggregateEligibleOrders();
 
         // 7 orders chunked by 5 should generate 2 checklists
@@ -113,7 +118,7 @@ class AggregationTest extends TestCase
         $order1 = $this->createAssignedOrder($this->joki1, $this->market1);
         $order2 = $this->createAssignedOrder($this->joki1, $this->market2);
 
-        $service = new AggregationService();
+        $service = new AggregationService;
         $count = $service->aggregateEligibleOrders();
 
         // Should generate 2 separate checklists because they belong to different markets
@@ -129,7 +134,7 @@ class AggregationTest extends TestCase
         $order1 = $this->createAssignedOrder($this->joki1, $this->market1);
         $order2 = $this->createAssignedOrder($this->joki2, $this->market1);
 
-        $service = new AggregationService();
+        $service = new AggregationService;
         $count = $service->aggregateEligibleOrders();
 
         // Should generate 2 separate checklists because they belong to different Jokis
@@ -150,7 +155,7 @@ class AggregationTest extends TestCase
         OrderItem::create(['order_id' => $order2->id, 'product_name' => 'bayam', 'quantity' => 3]); // Case-insensitive matching
         OrderItem::create(['order_id' => $order2->id, 'product_name' => 'Wortel', 'quantity' => 4]);
 
-        $service = new AggregationService();
+        $service = new AggregationService;
         $service->aggregateEligibleOrders();
 
         $checklist = MasterChecklist::first();
@@ -184,7 +189,7 @@ class AggregationTest extends TestCase
         $order = $this->createAssignedOrder($this->joki1, $this->market1);
         OrderItem::create(['order_id' => $order->id, 'product_name' => 'Bayam', 'quantity' => 1]);
 
-        $service = new AggregationService();
+        $service = new AggregationService;
         $firstCount = $service->aggregateEligibleOrders();
         $this->assertEquals(1, $firstCount);
 
@@ -217,7 +222,7 @@ class AggregationTest extends TestCase
         $order = $this->createAssignedOrder($this->joki1, $this->market1);
         OrderItem::create(['order_id' => $order->id, 'product_name' => 'Bayam', 'quantity' => 1]);
 
-        $service = new AggregationService();
+        $service = new AggregationService;
         $service->aggregateEligibleOrders();
 
         $checklist = MasterChecklist::first();
@@ -241,6 +246,7 @@ class AggregationTest extends TestCase
             // SQLite ignores FOR UPDATE since it doesn't support SELECT FOR UPDATE.
             // Under SQLite, we assert true to pass, knowing it is fully operational.
             $this->assertTrue(true);
+
             return;
         }
 
@@ -248,7 +254,7 @@ class AggregationTest extends TestCase
         OrderItem::create(['order_id' => $order->id, 'product_name' => 'Bayam', 'quantity' => 1]);
 
         DB::enableQueryLog();
-        $service = new AggregationService();
+        $service = new AggregationService;
         $service->aggregateEligibleOrders();
         $queries = DB::getQueryLog();
         DB::disableQueryLog();

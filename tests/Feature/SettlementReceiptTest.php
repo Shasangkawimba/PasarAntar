@@ -17,9 +17,13 @@ class SettlementReceiptTest extends TestCase
     use RefreshDatabase;
 
     protected User $buyer;
+
     protected User $assignedJoki;
+
     protected User $otherJoki;
+
     protected Market $market;
+
     protected Order $order;
 
     protected function setUp(): void

@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -57,16 +58,20 @@ class User extends Authenticatable
 
     /**
      * Get the orders created by this buyer user.
+     *
+     * @return HasMany<Order, $this>
      */
-    public function orders()
+    public function orders(): HasMany
     {
         return $this->hasMany(Order::class, 'buyer_id');
     }
 
     /**
      * Get the orders assigned to this joki user.
+     *
+     * @return HasMany<Order, $this>
      */
-    public function assignedOrders()
+    public function assignedOrders(): HasMany
     {
         return $this->hasMany(Order::class, 'assigned_joki_id');
     }

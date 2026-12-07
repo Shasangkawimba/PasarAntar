@@ -2,9 +2,10 @@
 
 namespace App\Services;
 
-use App\Models\Order;
-use App\Models\ActivityLog;
+use App\Events\SettlementUpdated;
 use App\Exceptions\SettlementValidationException;
+use App\Models\ActivityLog;
+use App\Models\Order;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -13,9 +14,6 @@ class SettlementService
     /**
      * Calculate and save settlement details for an order.
      *
-     * @param Order $order
-     * @param int $actualAmount
-     * @return Order
      *
      * @throws SettlementValidationException
      */
@@ -71,7 +69,7 @@ class SettlementService
 
         if ($activityLog) {
             $user = auth()->user() ?? $updatedOrder->joki;
-            event(new \App\Events\SettlementUpdated($updatedOrder, [
+            event(new SettlementUpdated($updatedOrder, [
                 'id' => $activityLog->id,
                 'action' => $activityLog->action,
                 'metadata' => $activityLog->metadata,

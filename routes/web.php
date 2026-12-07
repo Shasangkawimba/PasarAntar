@@ -14,11 +14,13 @@ Route::get('/', function () {
     ]);
 });
 
-use App\Http\Controllers\MarketController;
-use App\Http\Controllers\OrderController;
-use App\Http\Controllers\MasterChecklistController;
 use App\Http\Controllers\ComplaintController;
+use App\Http\Controllers\MarketController;
+use App\Http\Controllers\MasterChecklistController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Redis;
 
 Route::get('/dashboard', function (Request $request) {
     $user = $request->user();
@@ -28,6 +30,7 @@ Route::get('/dashboard', function (Request $request) {
     if ($user->isJoki()) {
         return redirect()->route('joki.orders.index');
     }
+
     return redirect()->route('markets.index');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -59,15 +62,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/admin/checklists/generate', [MasterChecklistController::class, 'triggerAggregation'])->name('admin.checklists.generate');
         Route::get('/admin/complaints', [ComplaintController::class, 'adminIndex'])->name('admin.complaints.index');
         Route::post('/admin/complaints/{complaint}/status', [ComplaintController::class, 'adminUpdateStatus'])->name('admin.complaints.status');
-        
+
         // Admin Market Management
         Route::get('/admin/markets', [MarketController::class, 'adminIndex'])->name('admin.markets.index');
         Route::post('/admin/markets', [MarketController::class, 'store'])->name('admin.markets.store');
         Route::patch('/admin/markets/{market}/toggle', [MarketController::class, 'toggleStatus'])->name('admin.markets.toggle');
 
         // Admin User Management
-        Route::get('/admin/users', [\App\Http\Controllers\UserController::class, 'adminIndex'])->name('admin.users.index');
-        Route::patch('/admin/users/{user}/toggle', [\App\Http\Controllers\UserController::class, 'toggleStatus'])->name('admin.users.toggle');
+        Route::get('/admin/users', [UserController::class, 'adminIndex'])->name('admin.users.index');
+        Route::patch('/admin/users/{user}/toggle', [UserController::class, 'toggleStatus'])->name('admin.users.toggle');
     });
 
     // Joki routes
@@ -88,14 +91,14 @@ Route::get('/health', function () {
     $redis = true;
 
     try {
-        \DB::connection()->getPdo();
-    } catch (\Throwable) {
+        DB::connection()->getPdo();
+    } catch (Throwable) {
         $database = false;
     }
 
     try {
-        \Illuminate\Support\Facades\Redis::connection()->ping();
-    } catch (\Throwable) {
+        Redis::connection()->ping();
+    } catch (Throwable) {
         $redis = false;
     }
 

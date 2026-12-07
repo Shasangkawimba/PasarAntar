@@ -11,8 +11,12 @@ use App\Models\User;
 use App\Services\OrderService;
 use App\Services\ReceiptUploadService;
 use App\Services\SettlementService;
+use Illuminate\Broadcasting\BroadcastManager;
+use Illuminate\Contracts\Broadcasting\Broadcaster;
+use Illuminate\Contracts\Broadcasting\Factory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -22,9 +26,13 @@ class RealtimeTrackingTest extends TestCase
     use RefreshDatabase;
 
     protected User $buyer;
+
     protected User $joki;
+
     protected User $admin;
+
     protected Market $market;
+
     protected Order $order;
 
     protected function setUp(): void
@@ -60,7 +68,7 @@ class RealtimeTrackingTest extends TestCase
         Event::assertDispatched(OrderAssigned::class, function ($event) {
             $this->assertEquals($this->order->id, $event->order->id);
             $this->assertEquals('ASSIGNED', $event->order->status);
-            
+
             $payload = $event->broadcastWith();
             $this->assertEquals($this->order->id, $payload['order_id']);
             $this->assertEquals('ASSIGNED', $payload['status']);
@@ -69,10 +77,10 @@ class RealtimeTrackingTest extends TestCase
             $this->assertArrayHasKey('activity_log', $payload);
             $this->assertNotNull($payload['activity_log']);
             $this->assertEquals('ORDER_ASSIGNED', $payload['activity_log']['action']);
-            
+
             $channels = $event->broadcastOn();
             $this->assertCount(1, $channels);
-            $this->assertEquals('private-orders.' . $this->order->id, $channels[0]->name);
+            $this->assertEquals('private-orders.'.$this->order->id, $channels[0]->name);
 
             return true;
         });
@@ -99,7 +107,7 @@ class RealtimeTrackingTest extends TestCase
         Event::assertDispatched(OrderStatusChanged::class, function ($event) use ($order) {
             $this->assertEquals($order->id, $event->order->id);
             $this->assertEquals('SHOPPING', $event->order->status);
-            
+
             $payload = $event->broadcastWith();
             $this->assertEquals('SHOPPING', $payload['status']);
             $this->assertEquals('STATUS_CHANGED', $payload['activity_log']['action']);
@@ -130,7 +138,7 @@ class RealtimeTrackingTest extends TestCase
 
         Event::assertDispatched(SettlementUpdated::class, function ($event) use ($order) {
             $this->assertEquals($order->id, $event->order->id);
-            
+
             $payload = $event->broadcastWith();
             $this->assertCount(1, $payload['receipts']);
             $this->assertEquals('RECEIPT_UPLOADED', $payload['activity_log']['action']);
@@ -159,7 +167,7 @@ class RealtimeTrackingTest extends TestCase
 
         Event::assertDispatched(SettlementUpdated::class, function ($event) use ($order) {
             $this->assertEquals($order->id, $event->order->id);
-            
+
             $payload = $event->broadcastWith();
             $this->assertEquals(45000, $payload['actual_amount']);
             $this->assertEquals(5000, $payload['refund_amount']);
@@ -195,19 +203,19 @@ class RealtimeTrackingTest extends TestCase
 
         // 1. Buyer of the order: ALLOWED
         $this->actingAs($this->buyer);
-        
+
         config(['broadcasting.default' => 'reverb']);
-        $this->app->singleton(\Illuminate\Broadcasting\BroadcastManager::class, function ($app) {
-            return new \Illuminate\Broadcasting\BroadcastManager($app);
+        $this->app->singleton(BroadcastManager::class, function ($app) {
+            return new BroadcastManager($app);
         });
-        $this->app->alias(\Illuminate\Broadcasting\BroadcastManager::class, \Illuminate\Contracts\Broadcasting\Factory::class);
-        $this->app->alias(\Illuminate\Broadcasting\BroadcastManager::class, \Illuminate\Contracts\Broadcasting\Broadcaster::class);
-        \Illuminate\Support\Facades\Broadcast::clearResolvedInstances();
-        
+        $this->app->alias(BroadcastManager::class, Factory::class);
+        $this->app->alias(BroadcastManager::class, Broadcaster::class);
+        Broadcast::clearResolvedInstances();
+
         require base_path('routes/channels.php');
 
         $response = $this->postJson('/broadcasting/auth', [
-            'channel_name' => 'private-orders.' . $order->id,
+            'channel_name' => 'private-orders.'.$order->id,
             'socket_id' => '1234.1234',
         ]);
         $response->assertStatus(200);
@@ -215,7 +223,7 @@ class RealtimeTrackingTest extends TestCase
         // 2. Other buyer: DENIED
         $this->actingAs($otherBuyer);
         $response = $this->postJson('/broadcasting/auth', [
-            'channel_name' => 'private-orders.' . $order->id,
+            'channel_name' => 'private-orders.'.$order->id,
             'socket_id' => '1234.1234',
         ]);
         $response->assertStatus(403);
@@ -223,7 +231,7 @@ class RealtimeTrackingTest extends TestCase
         // 3. Assigned Joki: ALLOWED
         $this->actingAs($this->joki);
         $response = $this->postJson('/broadcasting/auth', [
-            'channel_name' => 'private-orders.' . $order->id,
+            'channel_name' => 'private-orders.'.$order->id,
             'socket_id' => '1234.1234',
         ]);
         $response->assertStatus(200);
@@ -231,7 +239,7 @@ class RealtimeTrackingTest extends TestCase
         // 4. Other Joki: DENIED
         $this->actingAs($otherJoki);
         $response = $this->postJson('/broadcasting/auth', [
-            'channel_name' => 'private-orders.' . $order->id,
+            'channel_name' => 'private-orders.'.$order->id,
             'socket_id' => '1234.1234',
         ]);
         $response->assertStatus(403);
@@ -239,7 +247,7 @@ class RealtimeTrackingTest extends TestCase
         // 5. Admin: ALLOWED
         $this->actingAs($this->admin);
         $response = $this->postJson('/broadcasting/auth', [
-            'channel_name' => 'private-orders.' . $order->id,
+            'channel_name' => 'private-orders.'.$order->id,
             'socket_id' => '1234.1234',
         ]);
         $response->assertStatus(200);

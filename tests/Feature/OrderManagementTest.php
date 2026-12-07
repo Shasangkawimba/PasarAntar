@@ -13,9 +13,13 @@ class OrderManagementTest extends TestCase
     use RefreshDatabase;
 
     protected Market $market;
+
     protected User $buyer;
+
     protected User $otherBuyer;
+
     protected User $joki;
+
     protected User $admin;
 
     protected function setUp(): void
@@ -52,8 +56,8 @@ class OrderManagementTest extends TestCase
                     'product_name' => 'Dada Ayam Fillet',
                     'quantity' => 1,
                     'notes' => 'Potong kecil-kecil',
-                ]
-            ]
+                ],
+            ],
         ];
 
         $response = $this->actingAs($this->buyer)->post(route('orders.store'), $payload);
@@ -93,7 +97,7 @@ class OrderManagementTest extends TestCase
         // 1. Missing market_id, negative estimated_amount, empty items
         $payload = [
             'estimated_amount' => -100,
-            'items' => []
+            'items' => [],
         ];
 
         $response = $this->actingAs($this->buyer)->post(route('orders.store'), $payload);
@@ -108,8 +112,8 @@ class OrderManagementTest extends TestCase
                 [
                     'product_name' => '',
                     'quantity' => 0,
-                ]
-            ]
+                ],
+            ],
         ];
 
         $response = $this->actingAs($this->buyer)->post(route('orders.store'), $payload);

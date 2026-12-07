@@ -1,8 +1,16 @@
 <?php
 
+use App\Exceptions\AggregationException;
+use App\Exceptions\InvalidStatusTransitionException;
+use App\Exceptions\SettlementValidationException;
+use App\Exceptions\UnauthorizedAssignmentException;
+use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -22,13 +30,13 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->web(append: [
-            \App\Http\Middleware\HandleInertiaRequests::class,
-            \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
-            \App\Http\Middleware\EnsureUserIsActive::class,
+            HandleInertiaRequests::class,
+            AddLinkHeadersForPreloadedAssets::class,
+            EnsureUserIsActive::class,
         ]);
 
         $middleware->alias([
-            'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'role' => RoleMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -36,31 +44,35 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*'),
         );
 
-        $exceptions->render(function (\App\Exceptions\InvalidStatusTransitionException $e, Request $request) {
+        $exceptions->render(function (InvalidStatusTransitionException $e, Request $request) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => $e->getMessage()], 422);
             }
+
             return back()->withErrors(['status' => $e->getMessage()]);
         });
 
-        $exceptions->render(function (\App\Exceptions\UnauthorizedAssignmentException $e, Request $request) {
+        $exceptions->render(function (UnauthorizedAssignmentException $e, Request $request) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => $e->getMessage()], 403);
             }
+
             return abort(403, $e->getMessage());
         });
 
-        $exceptions->render(function (\App\Exceptions\SettlementValidationException $e, Request $request) {
+        $exceptions->render(function (SettlementValidationException $e, Request $request) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => $e->getMessage()], 422);
             }
+
             return back()->withErrors(['status' => $e->getMessage()]);
         });
 
-        $exceptions->render(function (\App\Exceptions\AggregationException $e, Request $request) {
+        $exceptions->render(function (AggregationException $e, Request $request) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => $e->getMessage()], 500);
             }
+
             return back()->withErrors(['status' => $e->getMessage()]);
         });
     })->create();

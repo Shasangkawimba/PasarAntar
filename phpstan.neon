@@ -1,0 +1,18 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+        - routes
+        - database/factories
+        - database/seeders
+    databaseMigrationsPath:
+        - database/migrations
+    excludePaths:
+        - bootstrap/cache
+        - storage
+        # Breeze scaffolding: verification routes exist but the User model
+        # intentionally does not implement MustVerifyEmail (product decision).
+        - app/Http/Controllers/Auth/VerifyEmailController.php

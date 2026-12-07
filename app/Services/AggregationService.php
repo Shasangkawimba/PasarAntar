@@ -6,8 +6,8 @@ use App\Models\ActivityLog;
 use App\Models\MasterChecklist;
 use App\Models\MasterChecklistItem;
 use App\Models\Order;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class AggregationService
@@ -34,7 +34,7 @@ class AggregationService
 
             // Group orders by market_id and assigned_joki_id
             $grouped = $orders->groupBy(function (Order $order) {
-                return $order->market_id . '-' . $order->assigned_joki_id;
+                return $order->market_id.'-'.$order->assigned_joki_id;
             });
 
             $checklistsCount = 0;

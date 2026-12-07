@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Market;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -14,11 +15,11 @@ class MarketController extends Controller
      */
     public function index(Request $request): Response
     {
-        $markets = \Illuminate\Support\Facades\Cache::remember('markets:active', now()->addHours(24), function () {
+        $markets = Cache::remember('markets:active', now()->addHours(24), function () {
             return Market::where('is_active', true)->get()->toArray();
         });
 
-        $marketsArray = is_array($markets) ? array_values($markets) : $markets->values()->all();
+        $marketsArray = array_values($markets);
 
         return Inertia::render('Buyer/MarketList', [
             'markets' => $marketsArray,
@@ -31,6 +32,7 @@ class MarketController extends Controller
     public function adminIndex(): Response
     {
         $markets = Market::orderBy('id', 'desc')->get();
+
         return Inertia::render('Admin/MarketList', [
             'markets' => $markets,
         ]);
@@ -52,7 +54,7 @@ class MarketController extends Controller
             'is_active' => true,
         ]);
 
-        \Illuminate\Support\Facades\Cache::forget('markets:active');
+        Cache::forget('markets:active');
 
         return redirect()->back()->with('success', 'Pasar berhasil ditambahkan.');
     }
@@ -63,10 +65,10 @@ class MarketController extends Controller
     public function toggleStatus(Market $market)
     {
         $market->update([
-            'is_active' => !$market->is_active,
+            'is_active' => ! $market->is_active,
         ]);
 
-        \Illuminate\Support\Facades\Cache::forget('markets:active');
+        Cache::forget('markets:active');
 
         return redirect()->back()->with('success', 'Status pasar berhasil diperbarui.');
     }

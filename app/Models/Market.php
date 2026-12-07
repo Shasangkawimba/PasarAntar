@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
 #[Fillable(['name', 'address', 'is_active'])]
 class Market extends Model
@@ -16,8 +18,8 @@ class Market extends Model
      */
     protected static function booted(): void
     {
-        static::saved(fn () => \Illuminate\Support\Facades\Cache::forget('markets:active'));
-        static::deleted(fn () => \Illuminate\Support\Facades\Cache::forget('markets:active'));
+        static::saved(fn () => Cache::forget('markets:active'));
+        static::deleted(fn () => Cache::forget('markets:active'));
     }
 
     /**
@@ -34,16 +36,20 @@ class Market extends Model
 
     /**
      * Get the orders associated with this market.
+     *
+     * @return HasMany<Order, $this>
      */
-    public function orders()
+    public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
     }
 
     /**
      * Get the master checklists associated with this market.
+     *
+     * @return HasMany<MasterChecklist, $this>
      */
-    public function masterChecklists()
+    public function masterChecklists(): HasMany
     {
         return $this->hasMany(MasterChecklist::class);
     }
