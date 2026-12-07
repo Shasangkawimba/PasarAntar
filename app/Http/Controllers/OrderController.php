@@ -2,19 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\OrderSettleRequest;
 use App\Http\Requests\OrderStoreRequest;
 use App\Models\ActivityLog;
 use App\Models\Market;
 use App\Models\Order;
 use App\Services\OrderService;
-use App\Services\SettlementService;
 use App\Services\ReceiptUploadService;
-use App\Http\Requests\OrderSettleRequest;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
+use App\Services\SettlementService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -79,7 +80,7 @@ class OrderController extends Controller
 
         $completedAt = null;
         if ($order->status === 'COMPLETED') {
-            $completionLog = \App\Models\ActivityLog::where('metadata->order_id', $order->id)
+            $completionLog = ActivityLog::where('metadata->order_id', $order->id)
                 ->where('action', 'STATUS_CHANGED')
                 ->where('metadata->new_status', 'COMPLETED')
                 ->latest()
@@ -136,7 +137,7 @@ class OrderController extends Controller
     {
         Gate::authorize('viewAny', Order::class);
 
-        $orders = \Illuminate\Support\Facades\Cache::remember('orders:available', now()->addMinutes(10), function () {
+        $orders = Cache::remember('orders:available', now()->addMinutes(10), function () {
             return Order::with(['buyer', 'market'])
                 ->where('status', 'WAITING_FOR_JOKI')
                 ->latest()

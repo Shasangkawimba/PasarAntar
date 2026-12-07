@@ -2,26 +2,23 @@
 
 namespace App\Services;
 
+use App\Events\SettlementUpdated;
+use App\Exceptions\SettlementValidationException;
+use App\Exceptions\UnauthorizedAssignmentException;
+use App\Models\ActivityLog;
 use App\Models\Order;
 use App\Models\Receipt;
 use App\Models\User;
-use App\Models\ActivityLog;
-use App\Exceptions\UnauthorizedAssignmentException;
-use App\Exceptions\SettlementValidationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class ReceiptUploadService
 {
     /**
      * Upload a receipt for an order.
      *
-     * @param User $joki
-     * @param Order $order
-     * @param UploadedFile $file
-     * @return Receipt
      *
      * @throws UnauthorizedAssignmentException
      * @throws SettlementValidationException
@@ -75,7 +72,7 @@ class ReceiptUploadService
         });
 
         if ($activityLog) {
-            event(new \App\Events\SettlementUpdated($order->fresh(), [
+            event(new SettlementUpdated($order->fresh(), [
                 'id' => $activityLog->id,
                 'action' => $activityLog->action,
                 'metadata' => $activityLog->metadata,

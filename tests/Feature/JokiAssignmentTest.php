@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Market;
 use App\Models\Order;
+use App\Models\Receipt;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class JokiAssignmentTest extends TestCase
@@ -13,9 +15,13 @@ class JokiAssignmentTest extends TestCase
     use RefreshDatabase;
 
     protected Market $market;
+
     protected User $buyer;
+
     protected User $joki;
+
     protected User $otherJoki;
+
     protected User $admin;
 
     protected function setUp(): void
@@ -130,7 +136,7 @@ class JokiAssignmentTest extends TestCase
         // DELIVERING → COMPLETED
         // Set actual amount and mock receipt to allow completion
         $order->update(['actual_amount' => 90000]);
-        \App\Models\Receipt::create([
+        Receipt::create([
             'order_id' => $order->id,
             'image_url' => '/storage/receipts/test.jpg',
             'uploaded_by' => $this->joki->id,
@@ -139,7 +145,7 @@ class JokiAssignmentTest extends TestCase
         $response = $this->actingAs($this->joki)
             ->post(route('joki.orders.status', $order->id), [
                 'status' => 'COMPLETED',
-                'delivery_proof' => \Illuminate\Http\UploadedFile::fake()->image('proof.jpg'),
+                'delivery_proof' => UploadedFile::fake()->image('proof.jpg'),
             ]);
         $response->assertRedirect();
         $order->refresh();
@@ -166,7 +172,7 @@ class JokiAssignmentTest extends TestCase
         $response = $this->actingAs($this->joki)
             ->post(route('joki.orders.status', $order->id), [
                 'status' => 'COMPLETED',
-                'delivery_proof' => \Illuminate\Http\UploadedFile::fake()->image('proof.jpg'),
+                'delivery_proof' => UploadedFile::fake()->image('proof.jpg'),
             ]);
         $response->assertSessionHasErrors('status');
 

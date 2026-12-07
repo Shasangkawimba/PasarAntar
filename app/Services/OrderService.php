@@ -2,15 +2,17 @@
 
 namespace App\Services;
 
+use App\Events\OrderAssigned;
+use App\Events\OrderStatusChanged;
+use App\Exceptions\InvalidStatusTransitionException;
+use App\Exceptions\SettlementValidationException;
+use App\Exceptions\UnauthorizedAssignmentException;
 use App\Models\ActivityLog;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
-use App\Exceptions\InvalidStatusTransitionException;
-use App\Exceptions\UnauthorizedAssignmentException;
-use App\Exceptions\SettlementValidationException;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class OrderService
@@ -20,17 +22,13 @@ class OrderService
      */
     protected const TRANSITIONS = [
         'WAITING_FOR_JOKI' => ['ASSIGNED', 'CANCELLED'],
-        'ASSIGNED'         => ['SHOPPING'],
-        'SHOPPING'         => ['DELIVERING'],
-        'DELIVERING'       => ['COMPLETED'],
+        'ASSIGNED' => ['SHOPPING'],
+        'SHOPPING' => ['DELIVERING'],
+        'DELIVERING' => ['COMPLETED'],
     ];
 
     /**
      * Create a new order with its items and log the activity.
-     *
-     * @param  \App\Models\User  $buyer
-     * @param  array  $data
-     * @return \App\Models\Order
      */
     public function createOrder(User $buyer, array $data): Order
     {
@@ -75,9 +73,6 @@ class OrderService
     /**
      * Assign an order to a joki.
      *
-     * @param  \App\Models\User  $joki
-     * @param  \App\Models\Order  $order
-     * @return \App\Models\Order
      *
      * @throws InvalidStatusTransitionException
      */
@@ -120,7 +115,7 @@ class OrderService
         });
 
         if ($activityLog) {
-            event(new \App\Events\OrderAssigned($updatedOrder, [
+            event(new OrderAssigned($updatedOrder, [
                 'id' => $activityLog->id,
                 'action' => $activityLog->action,
                 'metadata' => $activityLog->metadata,
@@ -140,11 +135,6 @@ class OrderService
     /**
      * Update order status with validated transition.
      *
-     * @param  \App\Models\User  $joki
-     * @param  \App\Models\Order  $order
-     * @param  string  $newStatus
-     * @param  string|null  $deliveryProofUrl
-     * @return \App\Models\Order
      *
      * @throws InvalidStatusTransitionException
      * @throws UnauthorizedAssignmentException
@@ -163,7 +153,7 @@ class OrderService
         }
 
         if ($newStatus === 'COMPLETED') {
-            if (!$order->receipts()->exists()) {
+            if (! $order->receipts()->exists()) {
                 throw new SettlementValidationException('Pesanan tidak dapat diselesaikan karena nota belanja belum diunggah.');
             }
             if ($order->actual_amount === null) {
@@ -212,7 +202,7 @@ class OrderService
         });
 
         if ($activityLog) {
-            event(new \App\Events\OrderStatusChanged($updatedOrder, [
+            event(new OrderStatusChanged($updatedOrder, [
                 'id' => $activityLog->id,
                 'action' => $activityLog->action,
                 'metadata' => $activityLog->metadata,

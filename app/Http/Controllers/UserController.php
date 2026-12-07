@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Models\ActivityLog;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
 {
@@ -36,7 +36,7 @@ class UserController extends Controller
         }
 
         $user->update([
-            'is_active' => !$user->is_active,
+            'is_active' => ! $user->is_active,
         ]);
 
         $action = $user->is_active ? 'Admin mengaktifkan akun pengguna' : 'Admin menonaktifkan akun pengguna';
@@ -49,11 +49,11 @@ class UserController extends Controller
                 'target_user_name' => $user->name,
                 'target_user_role' => $user->role,
                 'new_status' => $user->is_active ? 'active' : 'suspended',
-            ]
+            ],
         ]);
 
-        $message = $user->is_active 
-            ? 'Akun pengguna berhasil diaktifkan.' 
+        $message = $user->is_active
+            ? 'Akun pengguna berhasil diaktifkan.'
             : 'Akun pengguna berhasil dinonaktifkan.';
 
         return redirect()->back()->with('success', $message);

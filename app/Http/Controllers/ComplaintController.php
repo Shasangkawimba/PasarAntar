@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Complaint;
 use App\Models\Order;
-use App\Models\ActivityLog;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
-use Carbon\Carbon;
 
 class ComplaintController extends Controller
 {
@@ -20,7 +20,7 @@ class ComplaintController extends Controller
     public function store(Request $request, Order $order): RedirectResponse
     {
         // Only buyer of this order can complain
-        if ($request->user()->id !== $order->buyer_id || !$request->user()->isBuyer()) {
+        if ($request->user()->id !== $order->buyer_id || ! $request->user()->isBuyer()) {
             abort(403, 'Unauthorized action.');
         }
 

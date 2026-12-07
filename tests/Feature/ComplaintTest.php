@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\ActivityLog;
+use App\Models\Complaint;
 use App\Models\Market;
 use App\Models\Order;
 use App\Models\User;
-use App\Models\ActivityLog;
-use App\Models\Complaint;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -16,9 +16,13 @@ class ComplaintTest extends TestCase
     use RefreshDatabase;
 
     protected Market $market;
+
     protected User $buyer;
+
     protected User $otherBuyer;
+
     protected User $joki;
+
     protected User $admin;
 
     protected function setUp(): void
@@ -53,7 +57,7 @@ class ComplaintTest extends TestCase
                 'order_id' => $order->id,
                 'old_status' => 'DELIVERING',
                 'new_status' => 'COMPLETED',
-            ]
+            ],
         ]);
 
         Carbon::setTestNow(); // reset to real now

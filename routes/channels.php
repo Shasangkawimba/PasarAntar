@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Order;
 use Illuminate\Support\Facades\Broadcast;
 
 Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
@@ -7,9 +8,9 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
 });
 
 Broadcast::channel('orders.{orderId}', function ($user, $orderId) {
-    $order = \App\Models\Order::find($orderId);
-    
-    if (!$order) {
+    $order = Order::find($orderId);
+
+    if (! $order) {
         return false;
     }
 

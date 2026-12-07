@@ -3,16 +3,14 @@
 namespace Tests\Feature;
 
 use App\Exceptions\InvalidStatusTransitionException;
-use App\Exceptions\UnauthorizedAssignmentException;
 use App\Exceptions\SettlementValidationException;
+use App\Exceptions\UnauthorizedAssignmentException;
 use App\Models\Market;
 use App\Models\Order;
 use App\Models\User;
-use App\Services\OrderService;
 use App\Services\SettlementService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Tests\TestCase;
 
@@ -21,7 +19,9 @@ class ProductionReadinessTest extends TestCase
     use RefreshDatabase;
 
     protected User $buyer;
+
     protected User $joki;
+
     protected Market $market;
 
     protected function setUp(): void
@@ -41,8 +41,10 @@ class ProductionReadinessTest extends TestCase
         // Mock Redis ping
         Redis::shouldReceive('connection')
             ->once()
-            ->andReturn(new class {
-                public function ping() {
+            ->andReturn(new class
+            {
+                public function ping()
+                {
                     return 'PONG';
                 }
             });
@@ -140,7 +142,7 @@ class ProductionReadinessTest extends TestCase
         // Verify it redirects back with error bag
         $response->assertRedirect(route('joki.orders.show', $order->id));
         $response->assertSessionHasErrors('status');
-        
+
         $this->assertEquals(
             'Transisi status dari ASSIGNED ke DELIVERING tidak diperbolehkan.',
             session('errors')->get('status')[0]

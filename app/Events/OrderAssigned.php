@@ -15,6 +15,7 @@ class OrderAssigned implements ShouldBroadcast
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     public Order $order;
+
     public ?array $activityLog;
 
     /**
@@ -29,12 +30,12 @@ class OrderAssigned implements ShouldBroadcast
     /**
      * Get the channels the event should broadcast on.
      *
-     * @return array<int, \Illuminate\Broadcasting\Channel>
+     * @return array<int, Channel>
      */
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('orders.' . $this->order->id),
+            new PrivateChannel('orders.'.$this->order->id),
         ];
     }
 

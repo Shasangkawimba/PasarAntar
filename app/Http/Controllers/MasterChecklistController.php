@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Jobs\GenerateMasterChecklistJob;
 use App\Models\MasterChecklist;
+use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,7 +21,7 @@ class MasterChecklistController extends Controller
     {
         Gate::authorize('generate', MasterChecklist::class);
 
-        $checklists = \Illuminate\Support\Facades\Cache::remember('checklists:admin', now()->addHours(1), function () {
+        $checklists = Cache::remember('checklists:admin', now()->addHours(1), function () {
             return MasterChecklist::with(['market', 'joki'])
                 ->withCount('orders')
                 ->latest()
@@ -54,7 +56,7 @@ class MasterChecklistController extends Controller
         Gate::authorize('viewAny', MasterChecklist::class);
 
         $jokiId = $request->user()->id;
-        $checklists = \Illuminate\Support\Facades\Cache::remember("checklists:joki:{$jokiId}", now()->addHours(1), function () use ($jokiId) {
+        $checklists = Cache::remember("checklists:joki:{$jokiId}", now()->addHours(1), function () use ($jokiId) {
             return MasterChecklist::with(['market'])
                 ->withCount('orders')
                 ->where('assigned_joki_id', $jokiId)
@@ -89,7 +91,7 @@ class MasterChecklistController extends Controller
     {
         Gate::authorize('generate', MasterChecklist::class);
 
-        $eligibleOrdersCount = \App\Models\Order::where('status', 'ASSIGNED')
+        $eligibleOrdersCount = Order::where('status', 'ASSIGNED')
             ->whereNull('master_checklist_id')
             ->count();
 
