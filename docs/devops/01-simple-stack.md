@@ -171,5 +171,5 @@ Backup yang tidak pernah direstore belum terbukti. Simpan salinan di luar VPS.
 - Redis tidak memakai password karena hanya ada di network Docker internal. Jangan pernah
   publish port `6379`.
 - Log memakai `json-file` dengan rotasi 10 MB × 3 file; belum ada log terpusat.
-- Belum ada CI/CD, monitoring, dan backup otomatis. Itu tahap berikutnya, bukan bagian dari
-  penyederhanaan ini.
+- CI ada (8 job di `.github/workflows/ci.yml`), tetapi CD, monitoring, dan backup otomatis
+  belum. Itu tahap berikutnya.

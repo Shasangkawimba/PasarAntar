@@ -92,7 +92,8 @@ Detail arsitektur, contoh konfigurasi host Nginx, dan backup ada di
 
 ## Yang sengaja tidak dibuat
 
-- Scheduler container: belum ada task terjadwal. Tambahkan `schedule:work` saat dibutuhkan.
+- Scheduler container berjalan (`schedule:work`) tetapi belum ada task terjadwal.
+  Tambahkan task di `routes/console.php` saat dibutuhkan.
 - S3: nota disimpan di volume lokal. Pindah ke object storage saat file perlu bertahan
   di luar server.
 - Kubernetes, Terraform, service mesh: tidak sebanding dengan kebutuhan satu server.
