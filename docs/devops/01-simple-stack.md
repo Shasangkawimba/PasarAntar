@@ -17,6 +17,8 @@ flowchart LR
         A --> RD[("redis<br/>:6379")]
         Q["queue<br/>queue:work"] --> P
         Q --> RD
+        S["scheduler<br/>schedule:work"] --> P
+        S --> RD
         R --> RD
         M["migrate<br/>one-off"] --> P
         A --- V[("volume storage<br/>nota")]
@@ -31,6 +33,7 @@ flowchart LR
 | `nginx` | `Dockerfile` target `nginx` | `127.0.0.1:8080` | Serve aset statis, proxy PHP dan WebSocket |
 | `app` | target `app` | internal `9000` | PHP-FPM, menjalankan Laravel |
 | `queue` | image app | — | `queue:work redis` |
+| `scheduler` | image app | — | `schedule:work` (siap untuk task terjadwal) |
 | `reverb` | image app | internal `8080` | WebSocket Laravel Reverb |
 | `postgres` | `postgres:16-alpine` | internal `5432` | Database |
 | `redis` | `redis:7-alpine` | internal `6379` | Cache, session, queue |
@@ -44,8 +47,9 @@ dipublikasikan ke internet.
 - **Nginx dan PHP-FPM dipisah** supaya masing-masing bisa restart tanpa mematikan yang lain.
 - **Queue dan Reverb dipisah** karena keduanya proses long-running; kalau digabung, satu
   crash mematikan yang lain.
-- **Tidak ada scheduler** karena `routes/console.php` belum punya task terjadwal. Tambahkan
-  service `schedule:work` saat benar-benar ada task.
+- **Scheduler terpisah** (`schedule:work`) supaya task terjadwal tidak bergantung pada container web.
+  Saat ini `routes/console.php` belum punya task, jadi service ini menganggur; biayanya kecil
+  dan menghindari perubahan arsitektur saat task pertama ditambahkan.
 - **Tidak ada S3** karena volume lokal cukup untuk satu server. Konsekuensinya: backup harus
   disalin ke luar server.
 - **Migrasi tidak di entrypoint** supaya restart container tidak mengubah skema database.
@@ -79,7 +83,7 @@ sudo apt install -y docker.io docker-compose-plugin nginx certbot python3-certbo
 # 2. Ambil kode
 git clone https://github.com/Shasangkawimba/PasarAntar.git
 cd PasarAntar
-git checkout main
+git checkout devops/phase-2   # ganti dengan branch/tag yang mau dideploy
 
 # 3. Konfigurasi
 cp .env.example .env
@@ -87,7 +91,7 @@ nano .env   # isi APP_KEY, DB_PASSWORD, REVERB_APP_SECRET, APP_URL, VITE_REVERB_
 
 # 4. Jalankan
 docker compose up -d --build
-docker compose run --rm migrate
+docker compose --profile tools run --rm migrate
 
 # 5. Cek
 docker compose ps

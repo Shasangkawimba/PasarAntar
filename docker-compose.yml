@@ -63,6 +63,31 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    # Give an in-flight job time to finish before Docker kills the process.
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f 'queue:work' > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  scheduler:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - storage:/var/www/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f 'schedule:work' > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
 
   reverb:
     <<: *app
