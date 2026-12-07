@@ -98,7 +98,12 @@ CMD ["php-fpm84", "-F"]
 # ---------------------------------------------------------------------------
 # Nginx (static files + reverse proxy)
 # ---------------------------------------------------------------------------
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS nginx
+FROM nginxinc/nginx-unprivileged:1.29-alpine AS nginx
+
+# Pull patched OS packages; the base tag can lag behind Alpine security fixes.
+USER root
+RUN apk upgrade --no-cache
+USER 101
 
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 RUN sed -i 's/\r$//' /etc/nginx/conf.d/default.conf
