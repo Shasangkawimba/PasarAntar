@@ -1,4 +1,4 @@
-name: CI
+﻿name: CI
 
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
           php-version: '8.4'
           extensions: pdo_sqlite, sqlite3, bcmath, mbstring, pcntl
           coverage: none
-          cache: composer
+
 
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
@@ -69,7 +69,7 @@ jobs:
           php-version: '8.4'
           extensions: pdo_pgsql, pgsql, bcmath, mbstring, pcntl
           coverage: none
-          cache: composer
+
 
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
@@ -91,7 +91,7 @@ jobs:
         with:
           php-version: '8.4'
           coverage: none
-          cache: composer
+
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: vendor/bin/pint --test
 
@@ -104,7 +104,7 @@ jobs:
         with:
           php-version: '8.4'
           coverage: none
-          cache: composer
+
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
@@ -129,7 +129,7 @@ jobs:
         with:
           php-version: '8.4'
           coverage: none
-          cache: composer
+
       - run: composer install --no-interaction --prefer-dist --no-progress
       - name: Composer audit
         run: composer audit --locked --no-dev
@@ -180,7 +180,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Trivy - app image
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: pasar-antar-app:ci
           format: table
@@ -189,7 +189,7 @@ jobs:
           severity: CRITICAL
 
       - name: Trivy - nginx image
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: pasar-antar-nginx:ci
           format: table
