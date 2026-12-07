@@ -239,6 +239,12 @@ sudo chown -R deploy:deploy /opt/PasarAntar
 cd /opt/PasarAntar
 ```
 
+> `main` sudah dilindungi: perubahan harus lewat PR dan 8 cek CI hijau (tes SQLite +
+> PostgreSQL, Pint, Larastan, build frontend, audit dependensi, Gitleaks, Trivy).
+> Karena itu clone memakai branch kerja `devops/phase-2`. Setelah PR ke `main`
+> di-merge, ganti `-b devops/phase-2` menjadi `-b main`, dan deploy hanya dari commit
+> yang tab **Actions**-nya hijau.
+
 Buat `.env` produksi:
 
 ```bash
@@ -271,6 +277,16 @@ VITE_REVERB_HOST=domain-anda.my.id
 VITE_REVERB_PORT=443
 VITE_REVERB_SCHEME=https
 ```
+
+Kunci file `.env` (hanya pemilik yang boleh membaca):
+
+```bash
+chmod 600 .env
+```
+
+> Container menjalankan `php artisan config:cache` saat start. Setelah mengubah `.env`,
+> pakai `docker compose up -d` (container dibuat ulang), **bukan** `docker compose restart`
+> — restart memakai environment lama sehingga perubahan tidak terbaca.
 
 Build dan jalankan:
 
@@ -364,6 +380,11 @@ docker image prune -f
 docker builder prune -f
 ```
 
+> Deploy manual ini tidak melewati CI. Sebelum `git pull`, pastikan commit terbaru di
+> branch itu sudah hijau di tab **Actions**. Jangan deploy commit merah hanya karena
+> "sudah terlanjur pull". Migrasi yang mengubah/menghapus kolom juga tidak otomatis
+> bisa dibatalkan — baca file migrasinya dulu.
+
 **Lihat log:**
 
 ```bash
@@ -426,6 +447,8 @@ docker compose up -d
 | `permission denied` di storage | `docker compose exec app ls -la storage` → pemilik harus `10001` |
 | Server lambat lalu mati | `free -h`, `dmesg \| grep -i oom` → tambah swap atau turunkan worker PHP-FPM |
 | Disk penuh | `docker system df`, `sudo du -sh /var/lib/docker/*` → `docker builder prune -af` |
+| Perubahan `.env` tidak terbaca | Pakai `docker compose up -d` (recreate), bukan `restart`; config di-cache saat container start |
+| Deploy ditolak GitHub | `main` dilindungi: buka PR, tunggu 8 cek hijau, baru merge |
 
 ## 14. Yang perlu dipelajari (urutan yang masuk akal)
 
@@ -493,10 +516,11 @@ Pahami: image vs container, volume vs bind mount, kenapa `.env` harus di-recreat
 - [ ] Login root dimatikan, password SSH dimatikan, hanya SSH key
 - [ ] UFW aktif: 22/80/443 saja
 - [ ] `APP_DEBUG=false`, `APP_ENV=production`
-- [ ] `.env` tidak pernah di-commit; `git status` bersih dari secret
+- [ ] `.env` tidak pernah di-commit; `git status` bersih dari secret; permission `600`
 - [ ] `DB_PASSWORD`, `REVERB_APP_SECRET`, `APP_KEY` acak dan berbeda dari lokal
 - [ ] Port 5432/6379 tidak dipublish
 - [ ] HTTPS aktif dan `SESSION_SECURE_COOKIE=true`
 - [ ] Backup harian berjalan dan pernah diuji restore
 - [ ] `unattended-upgrades` aktif
 - [ ] fail2ban aktif untuk SSH (opsional tapi disarankan)
+- [ ] Server hanya menjalankan commit yang CI-nya hijau (cek tab Actions)
