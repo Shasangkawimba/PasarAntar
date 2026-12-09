@@ -52,7 +52,7 @@ export default function Welcome({
                     id="top-nav"
                 >
                     <div className="flex items-center gap-3">
-                        <img src="/PasarAntar.png" alt="Pasar Antar" style={{ height: 40 }} />
+                        <img src="/images/PasarAntar.png" alt="Pasar Antar" style={{ height: 40 }} />
                         <span style={{ color: 'var(--pa-text-main)', fontWeight: 800, fontSize: 20, letterSpacing: '-0.02em', textTransform: 'uppercase' }}>
                             Pasar Antar
                         </span>
@@ -187,7 +187,7 @@ export default function Welcome({
                                 <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, var(--pa-outline) 1px, transparent 0)', backgroundSize: '24px 24px' }}></div>
                                 
                                 {/* Main Image */}
-                                <img src="/market_hero.png" alt="Pasar Antar Market" className="w-4/5 h-auto object-contain relative z-10 drop-shadow-2xl hover:scale-105 transition-transform duration-500" />
+                                <img src="/images/market_hero.jpg" alt="Pasar Antar Market" className="w-4/5 h-auto object-contain relative z-10 drop-shadow-2xl hover:scale-105 transition-transform duration-500" />
                                 
                                 {/* Brutalist Rating Card (Inside) */}
                                 <div className="absolute bottom-6 left-6 md:bottom-8 md:left-8 bg-white px-4 py-3 rounded-2xl border-2 border-[var(--pa-outline)] flex items-center gap-3 z-20 hover:-translate-y-1 transition-transform" style={{ boxShadow: '4px 4px 0px 0px var(--pa-outline)' }}>
@@ -307,7 +307,7 @@ export default function Welcome({
                             <div className="md:col-span-2 flex flex-col gap-6">
                                 <div className="flex items-center gap-3">
                                     <div className="w-12 h-12 bg-white rounded-xl border-2 border-[var(--pa-outline)] flex items-center justify-center" style={{ boxShadow: '2px 2px 0px 0px var(--pa-outline)' }}>
-                                        <img src="/PasarAntar.png" alt="Pasar Antar" className="h-8" />
+                                        <img src="/images/PasarAntar.png" alt="Pasar Antar" className="h-8" />
                                     </div>
                                     <span className="font-black text-2xl tracking-tighter uppercase">Pasar Antar</span>
                                 </div>

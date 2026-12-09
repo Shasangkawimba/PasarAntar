@@ -34,8 +34,8 @@ Thumbs.db
 testsprite_tests\tmp\config.json
 .playwright-mcp/
 testsprite_tests/
-test.jpg
-PasarAntar.png
+/test.jpg
+/PasarAntar.png
 /public/*.png
 /public/*.jpg
 /public/*.jpeg

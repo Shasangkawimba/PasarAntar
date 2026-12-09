@@ -13,7 +13,7 @@ export default function Guest({ children }: PropsWithChildren) {
                 {/* Logo & Slogan Header */}
                 <div className="mb-8 text-center flex flex-col items-center">
                     <Link href="/" className="transition hover:opacity-90">
-                        <img src="/PasarAntar.png" alt="Pasar Antar" style={{ height: 72 }} />
+                        <img src="/images/PasarAntar.png" alt="Pasar Antar" style={{ height: 72 }} />
                     </Link>
                     <h1
                         className="text-2xl font-bold mt-4"
