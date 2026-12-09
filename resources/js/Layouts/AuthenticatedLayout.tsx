@@ -58,7 +58,7 @@ export default function Authenticated({
 
                         {/* Logo (Desktop & Mobile) */}
                         <Link href="/" className="flex items-center gap-3 ml-1 sm:ml-0">
-                            <img src="/PasarAntar.png" alt="Pasar Antar" style={{ height: 32, width: 'auto', objectFit: 'contain' }} />
+                            <img src="/images/PasarAntar.png" alt="Pasar Antar" style={{ height: 32, width: 'auto', objectFit: 'contain' }} />
                             <span className="whitespace-nowrap" style={{ color: 'var(--pa-primary)', fontWeight: 800, fontSize: 20, letterSpacing: '-0.01em' }}>
                                 Pasar Antar
                             </span>
