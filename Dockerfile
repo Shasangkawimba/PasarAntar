@@ -98,7 +98,7 @@ CMD ["php-fpm84", "-F"]
 # ---------------------------------------------------------------------------
 # Nginx (static files + reverse proxy)
 # ---------------------------------------------------------------------------
-FROM nginxinc/nginx-unprivileged:1.29-alpine AS nginx
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS nginx
 
 # Pull patched OS packages; the base tag can lag behind Alpine security fixes.
 USER root
