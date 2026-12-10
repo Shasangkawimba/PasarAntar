@@ -8,7 +8,7 @@ x-app: &app
   build:
     context: .
     target: app
-  image: pasar-antar-app:local
+  image: ${APP_IMAGE:-pasar-antar-app:local}
   restart: unless-stopped
   env_file: .env
   logging: *default-logging
@@ -34,7 +34,7 @@ services:
     build:
       context: .
       target: nginx
-    image: pasar-antar-nginx:local
+    image: ${NGINX_IMAGE:-pasar-antar-nginx:local}
     restart: unless-stopped
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8080"
