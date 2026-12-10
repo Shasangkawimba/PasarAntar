@@ -370,6 +370,16 @@ docker compose up -d
 
 **Deploy versi baru:**
 
+Rilis normal sekarang lewat tag, bukan di server — lihat
+[`05-cd-rollback.md`](05-cd-rollback.md):
+
+```bash
+git tag -a v0.1.1 -m "v0.1.1" && git push origin v0.1.1
+```
+
+Langkah manual di bawah hanya untuk keadaan darurat (CD rusak / server baru sebelum
+rilis pertama):
+
 ```bash
 cd /opt/PasarAntar
 git pull
@@ -380,10 +390,9 @@ docker image prune -f
 docker builder prune -f
 ```
 
-> Deploy manual ini tidak melewati CI. Sebelum `git pull`, pastikan commit terbaru di
-> branch itu sudah hijau di tab **Actions**. Jangan deploy commit merah hanya karena
-> "sudah terlanjur pull". Migrasi yang mengubah/menghapus kolom juga tidak otomatis
-> bisa dibatalkan — baca file migrasinya dulu.
+> Deploy manual ini tidak melewati CI dan tidak punya rollback otomatis. Sebelum
+> `git pull`, pastikan commit terbaru sudah hijau di tab **Actions**. Migrasi yang
+> mengubah/menghapus kolom tidak otomatis bisa dibatalkan — baca file migrasinya dulu.
 
 **Lihat log:**
 
