@@ -16,7 +16,7 @@ RUN npm ci --ignore-scripts && npm run build
 # ---------------------------------------------------------------------------
 # PHP application (PHP-FPM)
 # ---------------------------------------------------------------------------
-FROM alpine:3.22 AS app
+FROM alpine:3.25 AS app
 
 RUN echo "https://dl-cdn.alpinelinux.org/alpine/v3.22/community" >> /etc/apk/repositories \
     && apk add --no-cache \
