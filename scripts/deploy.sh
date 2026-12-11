@@ -36,7 +36,9 @@ echo "==> pulling images"
 compose "$APP_IMAGE" "$NGINX_IMAGE" pull app nginx
 
 echo "==> migrating"
-compose "$APP_IMAGE" "$NGINX_IMAGE" --profile tools run --rm migrate
+# </dev/null: bash reads this script from stdin; without it, `compose run` swallows
+# the remaining lines and the deploy exits "successfully" without restarting anything.
+compose "$APP_IMAGE" "$NGINX_IMAGE" --profile tools run --rm -T migrate </dev/null
 
 echo "==> starting containers"
 compose "$APP_IMAGE" "$NGINX_IMAGE" up -d
