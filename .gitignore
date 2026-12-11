@@ -39,3 +39,5 @@ testsprite_tests/
 /public/*.png
 /public/*.jpg
 /public/*.jpeg
+
+/backups/
