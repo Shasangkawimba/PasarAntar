@@ -1,7 +1,13 @@
 # Pasar Antar
 
+[![CI](https://github.com/Shasangkawimba/PasarAntar/actions/workflows/ci.yml/badge.svg)](https://github.com/Shasangkawimba/PasarAntar/actions/workflows/ci.yml)
+[![Release](https://github.com/Shasangkawimba/PasarAntar/actions/workflows/release.yml/badge.svg)](https://github.com/Shasangkawimba/PasarAntar/actions/workflows/release.yml)
+
 Platform titip beli pasar tradisional: pembeli membuat pesanan, Joki berbelanja dan
 mengunggah nota, lalu status pesanan diperbarui secara real-time.
+
+**Produksi:** <https://pasarantar.shasangka.my.id> · health: [`/health`](https://pasarantar.shasangka.my.id/health) · rilis `v0.2.0`
+(Detail arsitektur, biaya nyata, dan bukti: [`docs/devops/09-portfolio.md`](docs/devops/09-portfolio.md))
 
 ## Stack
 
@@ -89,6 +95,10 @@ Target: satu VPS Linux dengan Docker Compose, host Nginx, dan HTTPS Let's Encryp
 
 Detail arsitektur, contoh konfigurasi host Nginx, dan backup ada di
 [`docs/devops/01-simple-stack.md`](docs/devops/01-simple-stack.md).
+
+Produksi berjalan lewat tag rilis: `git tag -a vX.Y.Z -m "..." && git push origin vX.Y.Z`
+memicu build image ke GHCR, deploy SSH, migrasi, health gate, dan rollback otomatis.
+Ringkasan semua tahap: [`docs/devops/README.md`](docs/devops/README.md).
 
 ## Yang sengaja tidak dibuat
 
