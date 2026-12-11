@@ -137,3 +137,6 @@ echo v0.0.9 > .deployed_tag
 - **Tag harus dari `main`.** Tag dari branch lain tidak lolos environment `production`.
 - **Image publik** berarti siapa pun bisa menarik image Anda. Tidak ada secret di
   dalam image; `.env` tetap hanya di server.
+- **Nginx mengikuti IP container terbaru.** `docker/nginx.conf` memakai resolver Docker
+  (`127.0.0.11`) untuk `app` dan `reverb`, jadi `docker compose up -d app` tidak lagi
+  menyebabkan 502 sampai nginx direstart.
