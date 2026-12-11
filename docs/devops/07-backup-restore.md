@@ -9,7 +9,7 @@ Skrip: `scripts/backup-db.sh` (dijalankan di VPS, memakai container `postgres` y
 
 ```bash
 cd /opt/PasarAntar
-./scripts/backup-db.sh
+bash scripts/backup-db.sh
 # backup ok: /opt/PasarAntar/backups/pasarantar-20261211-093000.sql.gz (48K), kept 14d
 ```
 
@@ -31,7 +31,7 @@ crontab -e
 Tambahkan (02:30 setiap hari, log ke file):
 
 ```cron
-30 2 * * * cd /opt/PasarAntar && ./scripts/backup-db.sh >> backups/backup.log 2>&1
+30 2 * * * cd /opt/PasarAntar && bash scripts/backup-db.sh >> backups/backup.log 2>&1
 ```
 
 Cek besok paginya:
@@ -61,7 +61,7 @@ supaya produksi tidak tersentuh, lalu menghitung jumlah tabel.
 
 ```bash
 cd /opt/PasarAntar
-./scripts/restore-db.sh backups/pasarantar-20261211-093000.sql.gz
+bash scripts/restore-db.sh backups/pasarantar-20261211-093000.sql.gz
 # restore ok: 24 tables in pasarantar_restore_test
 ```
 
@@ -75,7 +75,7 @@ tabel wajar dan perintah selesai tanpa error, dump itu layak dipercaya.
 ```bash
 cd /opt/PasarAntar
 docker compose stop app queue scheduler reverb
-./scripts/restore-db.sh backups/pasarantar-XXXX.sql.gz   # dengan RESTORE_INTO_PROD=yes
+bash scripts/restore-db.sh backups/pasarantar-XXXX.sql.gz   # dengan RESTORE_INTO_PROD=yes
 docker compose start app queue scheduler reverb
 curl -fsS http://127.0.0.1:8080/health
 ```
@@ -102,3 +102,4 @@ Jalankan setelah setiap rilis yang menyentuh nginx, PHP, atau database.
 - `pg_dump` menahan beban baca; pada database besar perlu `--format=directory --jobs`.
 - tidak ada verifikasi otomatis bahwa cron benar-benar jalan — cek `backups/backup.log`
   seminggu sekali, atau pasang monitor dead-man (healthchecks.io) yang di-ping skrip ini.
+
