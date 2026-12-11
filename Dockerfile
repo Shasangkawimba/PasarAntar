@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------------
 # Frontend assets
 # ---------------------------------------------------------------------------
-FROM node:22-alpine AS frontend
+FROM node:25-alpine AS frontend
 
 WORKDIR /app
 
@@ -16,7 +16,7 @@ RUN npm ci --ignore-scripts && npm run build
 # ---------------------------------------------------------------------------
 # PHP application (PHP-FPM)
 # ---------------------------------------------------------------------------
-FROM alpine:3.22 AS app
+FROM alpine:3.25 AS app
 
 RUN echo "https://dl-cdn.alpinelinux.org/alpine/v3.22/community" >> /etc/apk/repositories \
     && apk add --no-cache \
@@ -98,7 +98,7 @@ CMD ["php-fpm84", "-F"]
 # ---------------------------------------------------------------------------
 # Nginx (static files + reverse proxy)
 # ---------------------------------------------------------------------------
-FROM nginxinc/nginx-unprivileged:1.29-alpine AS nginx
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS nginx
 
 # Pull patched OS packages; the base tag can lag behind Alpine security fixes.
 USER root
