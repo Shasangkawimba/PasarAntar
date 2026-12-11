@@ -160,7 +160,7 @@ jobs:
       - uses: docker/setup-buildx-action@v4
 
       - name: Build app image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: app
@@ -170,7 +170,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Build nginx image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: nginx
